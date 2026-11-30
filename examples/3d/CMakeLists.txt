@@ -32,3 +32,12 @@ target_link_libraries(3d_geometry_gallery
     PRIVATE
         crema::crema
 )
+
+add_executable(3d_textured_cube
+    ${CMAKE_CURRENT_LIST_DIR}/3d_textured_cube.cpp
+)
+
+target_link_libraries(3d_textured_cube
+    PRIVATE
+        crema::crema
+)
