@@ -31,7 +31,8 @@ public:
         cubeEntity = ecs.createEntity();
         ecs.addComponent<Transform>(cubeEntity);
         std::shared_ptr<Material> cubeMaterial = std::make_shared<Material>();
-        std::shared_ptr<Texture> albedoTexture = std::make_shared<Texture>("assets/chequerboard/chequerboard.png", TextureType::DIFFUSE);
+        const std::string assetsDirectory = ASSETS_DIR;
+        std::shared_ptr<Texture> albedoTexture = std::make_shared<Texture>(assetsDirectory + "/chequerboard/chequerboard.png", TextureType::DIFFUSE);
         cubeMaterial->setAlbedoTexture(albedoTexture);
         std::shared_ptr<Mesh> cubeMesh = std::make_shared<Mesh>(geometry->cube(2.0f));
         Model cube;
