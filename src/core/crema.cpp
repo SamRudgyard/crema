@@ -151,8 +151,6 @@ void Crema::endTick()
 {
     CREMA_PROFILE_METHOD();
 
-    
-
     // Check for expired assets and release them from CPU
     engine.getMeshAssetManager()->removeExpiredAssets();
     engine.getModelAssetManager()->removeExpiredAssets();
@@ -183,8 +181,19 @@ void Crema::endTick()
     time.previousTime = time.currentTime;
     time.frameCount++;
 
-    // Rendering
     const Scene& currentScene = engine.getSceneManager()->getCurrentScene();
+
+    // Mouse picking
+    if (engine.inputSystem.isMouseButtonPressed(MouseButton::BUTTON_LEFT)) {
+        const int selectedEntity = renderer->getSelectedEntity(currentScene);
+        if (selectedEntity >= 0) {
+            console.log("[Crema] Selected entity " + std::to_string(selectedEntity));
+        } else {
+            console.log("[Crema] Entity deselected.");
+        }
+    }
+
+    // Rendering
     renderer->render(currentScene);
 
     // Start the ImGui frame

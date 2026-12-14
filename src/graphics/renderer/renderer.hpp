@@ -1,6 +1,7 @@
 #pragma once
 
 #include "glm/glm.hpp"
+#include "core/ecs/ecs.hpp"
 
 #include <memory>
 
@@ -40,6 +41,8 @@ public:
     virtual void setViewport(int x, int y, int width, int height) = 0;
 
     virtual void releaseExpiredResources() = 0;
+
+    virtual int getSelectedEntity(const Scene& scene) = 0;
 
     virtual void render(const Scene& scene) = 0;
 

@@ -134,5 +134,17 @@ void glCheckError_(const char* file, int line) {
         }
         console.error("[OpenGL] " + error + " at " + std::string(file) + " (line " + std::to_string(line) + ")");
     }
+
+    GLenum framebufferStatus = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+    if (framebufferStatus != GL_FRAMEBUFFER_COMPLETE) {
+        std::string error;
+        switch (framebufferStatus) {
+            case GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT:         error = "GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT"; break;
+            case GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT: error = "GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT"; break;
+            case GL_FRAMEBUFFER_INCOMPLETE_DRAW_BUFFER:        error = "GL_FRAMEBUFFER_INCOMPLETE_DRAW_BUFFER"; break;
+            case GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER:        error = "GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER"; break;
+        }
+        console.error("[OpenGL] " + error + " at " + std::string(file) + " (line " + std::to_string(line) + ")");
+    }
 #endif
 }
