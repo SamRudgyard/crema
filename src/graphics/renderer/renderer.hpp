@@ -1,7 +1,6 @@
 #pragma once
 
 #include "glm/glm.hpp"
-#include "core/ecs/ecs.hpp"
 
 #include <memory>
 

@@ -1,7 +1,5 @@
 #pragma once
 
-#include <memory>
-
 #include "core/profiling/profiler.hpp"
 #include "core/project/asset_manager.hpp"
 #include "core/project/importers/gltf_importer.hpp"
