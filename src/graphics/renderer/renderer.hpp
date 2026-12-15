@@ -34,6 +34,12 @@ public:
 
     virtual void initialiseImGui() = 0;
 
+    virtual void newUIFrame() = 0;
+
+    virtual void renderUI() = 0;
+
+    virtual void shutdownUI() = 0;
+
     virtual void clearBackground(const glm::vec4& colour) = 0;
 
     virtual void clearScreenBuffer() = 0;

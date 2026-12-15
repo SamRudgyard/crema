@@ -75,6 +75,21 @@ void OpenGLRenderer::initialiseImGui()
     ImGui_ImplOpenGL3_Init("#version 330");
 }
 
+void OpenGLRenderer::newUIFrame()
+{
+    ImGui_ImplOpenGL3_NewFrame();
+}
+
+void OpenGLRenderer::renderUI()
+{
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+}
+
+void OpenGLRenderer::shutdownUI()
+{
+    ImGui_ImplOpenGL3_Shutdown();
+}
+
 void OpenGLRenderer::clearBackground(const glm::vec4& colour)
 {
     CREMA_PROFILE_METHOD();

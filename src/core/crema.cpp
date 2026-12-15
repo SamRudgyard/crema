@@ -23,7 +23,7 @@ void Crema::initialiseEngine()
     platform->initialiseGraphics(*renderer);
     console.log("[Crema] Graphics renderer initialised.");
 
-    ui = std::make_unique<UserInterface>(*platform, *renderer, gfxApi);
+    ui = std::make_unique<UserInterface>(platform, renderer, gfxApi);
     console.log("[Crema] ImGui initialised.");
 
     engine.time.previousTime = platform->getTime();
@@ -35,7 +35,7 @@ void Crema::initialiseWindow(PlatformType platformType)
 {
     switch (platformType) {
         case PlatformType::GLFW:
-            platform = std::make_unique<PlatformGLFW>();
+            platform = std::make_shared<PlatformGLFW>();
             break;
         default:
             console.error("[Crema] Unknown windowing platform!");
@@ -54,7 +54,7 @@ void Crema::initialiseRenderer(GraphicsAPI gfxApi)
 {
     switch (gfxApi) {
         case GraphicsAPI::OpenGL:
-            renderer = std::make_unique<OpenGLRenderer>();
+            renderer = std::make_shared<OpenGLRenderer>();
             break;
         default:
             console.error("[Crema] Unknown graphics API!");

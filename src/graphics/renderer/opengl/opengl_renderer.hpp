@@ -54,6 +54,12 @@ public:
      */
     void initialiseImGui() override;
 
+    void newUIFrame() override;
+
+    void renderUI() override;
+
+    void shutdownUI() override;
+
     /**
      * Clears the background to the given colour.
      * @param colour Colour to set the background to on clear.

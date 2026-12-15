@@ -15,6 +15,10 @@ public:
 
     void initialiseImGui(GraphicsAPI gfxApi) override;
 
+    void newUIFrame() override;
+
+    void shutdownUI() override;
+
     void initialiseGraphics(Renderer& renderer) override;
 
     void pollEvents() override;

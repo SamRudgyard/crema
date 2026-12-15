@@ -2,20 +2,19 @@
 
 #include "imgui.h"
 #include "implot.h"
-#include "imgui_impl_opengl3.h"
-#include "imgui_impl_glfw.h"
 
 #include "core/profiling/profile_method.hpp"
 #include "graphics/material/material.hpp"
 #include "graphics/renderer/renderer.hpp"
 #include "platforms/platform.hpp"
 
-UserInterface::UserInterface(Platform& platform, Renderer& renderer, GraphicsAPI gfxApi)
+UserInterface::UserInterface(std::shared_ptr<Platform> platform, std::shared_ptr<Renderer> renderer, GraphicsAPI gfxApi)
+    : platform(platform), renderer(renderer)
 #ifndef CREMA_CONSOLE_STDOUT
-    : consoleWindow(std::make_unique<ConsoleWindow>()),
+      , consoleWindow(std::make_unique<ConsoleWindow>()),
       windows{consoleWindow.get(), &entityInspectorWindow, &performanceWindow}
 #else
-    : windows{&entityInspectorWindow, &performanceWindow}
+      , windows{&entityInspectorWindow, &performanceWindow}
 #endif
 {
     IMGUI_CHECKVERSION();
@@ -28,25 +27,25 @@ UserInterface::UserInterface(Platform& platform, Renderer& renderer, GraphicsAPI
     io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
     ImGui::StyleColorsDark();
 
-    platform.initialiseImGui(gfxApi);
-    renderer.initialiseImGui();
+    this->platform->initialiseImGui(gfxApi);
+    this->renderer->initialiseImGui();
 
     Material::registerProperties();
 }
 
 UserInterface::~UserInterface()
 {
-    ImGui_ImplOpenGL3_Shutdown();
-    ImGui_ImplGlfw_Shutdown();
+    renderer->shutdownUI();
+    platform->shutdownUI();
     ImPlot::DestroyContext();
     ImGui::DestroyContext();
 }
 
 void UserInterface::newFrame() const
 {
-    // Start the ImGui frame
-    ImGui_ImplOpenGL3_NewFrame();
-    ImGui_ImplGlfw_NewFrame();
+    // Start the UI frame
+    renderer->newUIFrame();
+    platform->newUIFrame();
     ImGui::NewFrame();
 }
 
@@ -66,7 +65,7 @@ void UserInterface::update()
 void UserInterface::render() const
 {
     ImGui::Render();
-    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+    renderer->renderUI();
 }
 
 bool UserInterface::isMouseOverUI() const

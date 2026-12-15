@@ -27,7 +27,7 @@ public:
      * @param renderer The renderer used to initialise the ImGui rendering backend.
      * @param gfxApi The graphics API used by the renderer.
      */
-    UserInterface(Platform& platform, Renderer& renderer, GraphicsAPI gfxApi);
+    UserInterface(std::shared_ptr<Platform> platform, std::shared_ptr<Renderer> renderer, GraphicsAPI gfxApi);
 
     /**
      * Shuts down ImGui and ImPlot.
@@ -81,6 +81,8 @@ public:
     PerformanceWindow& getPerformanceWindow() { return performanceWindow; }
 
 private:
+    std::shared_ptr<Platform> platform;
+    std::shared_ptr<Renderer> renderer;
 #ifndef CREMA_CONSOLE_STDOUT
     std::unique_ptr<ConsoleWindow> consoleWindow;
 #endif

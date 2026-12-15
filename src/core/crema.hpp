@@ -68,8 +68,8 @@ private:
     Console& console = Console::get();
     Engine& engine = Engine::get();
     std::unique_ptr<UserInterface> ui;
-    std::unique_ptr<Platform> platform;
-    std::unique_ptr<Renderer> renderer;
+    std::shared_ptr<Platform> platform;
+    std::shared_ptr<Renderer> renderer;
     bool close = false;
 
     void initialiseWindow(PlatformType platformType);

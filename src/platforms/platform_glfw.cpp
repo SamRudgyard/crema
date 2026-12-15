@@ -158,6 +158,16 @@ void PlatformGLFW::initialiseImGui(GraphicsAPI gfxApi)
     }
 }
 
+void PlatformGLFW::newUIFrame()
+{
+    ImGui_ImplGlfw_NewFrame();
+}
+
+void PlatformGLFW::shutdownUI()
+{
+    ImGui_ImplGlfw_Shutdown();
+}
+
 void PlatformGLFW::initialiseGraphics(Renderer& renderer)
 {
     renderer.initialiseGraphics((void*)glfwGetProcAddress);
