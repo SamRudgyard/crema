@@ -146,7 +146,7 @@ int OpenGLRenderer::getSelectedEntity(const Scene& scene)
             return;
         }
 
-        setUniformUInt(pickingShaderBuffer.id, "entity", entity + 1); // TODO: Determine if +1 is necessary. + 1 might be requried as 0 indicates no entity present
+        setUniformUInt(pickingShaderBuffer.id, "entity", entity + 1);
 
         for (const ModelPrimitive& primitive : model.primitives) {
             const std::shared_ptr<Mesh>& mesh = primitive.getMesh();
