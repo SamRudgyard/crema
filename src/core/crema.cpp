@@ -5,10 +5,6 @@
 
 #include "platforms/platform_glfw.hpp"
 #include "graphics/renderer/opengl/opengl_renderer.hpp"
-#include "imgui.h"
-#include "implot.h"
-#include "imgui_impl_opengl3.h"
-#include "imgui_impl_glfw.h"
 #include "utils.hpp"
 #include "core/profiling/profile_method.hpp"
 
@@ -27,17 +23,7 @@ void Crema::initialiseEngine()
     platform->initialiseGraphics(*renderer);
     console.log("[Crema] Graphics renderer initialised.");
 
-    // Setup ImGui context
-    IMGUI_CHECKVERSION();
-    ImGui::CreateContext();
-    ImPlot::CreateContext();
-    ImGuiIO& io = ImGui::GetIO();
-    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;   // Enable Keyboard Controls
-    io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;    // Enable Gamepad Controls
-    io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange; // Don't let ImGui move the mouse
-    ImGui::StyleColorsDark();
-    platform->initialiseImGui(gfxApi);
-    renderer->initialiseImGui();
+    ui = std::make_unique<UserInterface>(*platform, *renderer, gfxApi);
     console.log("[Crema] ImGui initialised.");
 
     engine.time.previousTime = platform->getTime();
@@ -86,10 +72,7 @@ Crema::~Crema()
         sceneManager->shutdown();
     }
 
-    ImGui_ImplOpenGL3_Shutdown();
-    ImGui_ImplGlfw_Shutdown();
-    ImPlot::DestroyContext();
-    ImGui::DestroyContext();
+    ui.reset();
     console.log("[Crema] ImGui terminated.");
 
     renderer.reset();
@@ -183,8 +166,10 @@ void Crema::endTick()
 
     const Scene& currentScene = engine.getSceneManager()->getCurrentScene();
 
+    ui->newFrame();
+
     // Mouse picking
-    if (engine.inputSystem.isMouseButtonPressed(MouseButton::BUTTON_LEFT)) {
+    if (engine.inputSystem.isMouseButtonPressed(MouseButton::BUTTON_LEFT) && !ui->isMouseOverUI()) {
         engine.selectedEntity = renderer->getSelectedEntity(currentScene);
         if (engine.selectedEntity != INVALID_ENTITY) {
             console.log("[Crema] Selected entity " + std::to_string(engine.selectedEntity));
@@ -196,15 +181,8 @@ void Crema::endTick()
     // Rendering
     renderer->render(currentScene);
 
-    // Start the ImGui frame
-    ImGui_ImplOpenGL3_NewFrame();
-    ImGui_ImplGlfw_NewFrame();
-    ImGui::NewFrame();
-    ui.update();
-
-    ImGui::Render();
-
-    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+    ui->update();
+    ui->render();
 
     platform->swapBuffers();
 }

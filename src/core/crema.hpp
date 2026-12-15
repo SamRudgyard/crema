@@ -67,7 +67,7 @@ public:
 private:
     Console& console = Console::get();
     Engine& engine = Engine::get();
-    UserInterface ui;
+    std::unique_ptr<UserInterface> ui;
     std::unique_ptr<Platform> platform;
     std::unique_ptr<Renderer> renderer;
     bool close = false;
