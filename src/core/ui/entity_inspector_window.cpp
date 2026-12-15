@@ -5,6 +5,7 @@
 #include "core/engine.hpp"
 #include "core/ecs/ecs.hpp"
 #include "core/ecs/components.hpp"
+#include "graphics/model_primitive/model_primitive.hpp"
 
 void EntityInspectorWindow::update()
 {
@@ -57,6 +58,22 @@ void EntityInspectorWindow::update()
         if (ImGui::CollapsingHeader("Model")) {
             ImGui::Text("Visible: %s", model.visible ? "Yes" : "No");
             ImGui::Text("Primitives: %zu", model.primitives.size());
+
+            for (std::size_t i = 0; i < model.primitives.size(); ++i) {
+                const ModelPrimitive& primitive = model.primitives[i];
+                const std::string label = "Primitive " + std::to_string(i);
+                if (ImGui::TreeNode(label.c_str())) {
+                    if (ImGui::TreeNode("Mesh")) {
+                        displayMesh(primitive.getMesh());
+                        ImGui::TreePop();
+                    }
+                    if (ImGui::TreeNode("Material")) {
+                        displayMaterial(primitive.getMaterial());
+                        ImGui::TreePop();
+                    }
+                    ImGui::TreePop();
+                }
+            }
         }
     }
 
@@ -72,4 +89,73 @@ void EntityInspectorWindow::update()
     }
 
     ImGui::End();
+}
+
+void EntityInspectorWindow::displayMaterial(const std::shared_ptr<Material>& material)
+{
+    if (!material) {
+        ImGui::TextUnformatted("Material: None");
+        return;
+    }
+
+    const Colour albedo = material->getAlbedo();
+    ImGui::Text("Albedo: (%u, %u, %u, %u)",
+        static_cast<unsigned>(albedo.r), static_cast<unsigned>(albedo.g),
+        static_cast<unsigned>(albedo.b), static_cast<unsigned>(albedo.alpha));
+
+    const auto displayTexture = [](const char* label, const std::shared_ptr<Texture>& texture) {
+        ImGui::Text("%s: %s", label, texture ? texture->getPath().c_str() : "None");
+    };
+    displayTexture("Albedo texture", material->getAlbedoTexture());
+    displayTexture("Specular texture", material->getSpecularTexture());
+    displayTexture("Normal texture", material->getNormalTexture());
+}
+
+void EntityInspectorWindow::displayMesh(const std::shared_ptr<Mesh>& mesh)
+{
+    if (!mesh) {
+        ImGui::TextUnformatted("Mesh: None");
+        return;
+    }
+
+    const auto& positions = mesh->getPositions();
+    const auto& normals = mesh->getNormals();
+    const auto& textureCoords = mesh->getTextureCoords();
+    const auto& tangents = mesh->getTangents();
+    const std::vector<unsigned int> indices = mesh->getIndices();
+
+    ImGui::Text("Draw mode: %s", mesh->getDrawMode() == DrawMode::TRIANGLES ? "Triangles" : "Lines");
+    ImGui::Text("Vertices: %zu | Indices: %zu", positions.size(), indices.size());
+    ImGui::Text("Attributes: normals %zu, texture coordinates %zu, tangents %zu",
+        normals.size(), textureCoords.size(), tangents.size());
+
+    if (ImGui::TreeNode("Vertex data")) {
+        for (std::size_t i = 0; i < positions.size(); ++i) {
+            const glm::vec3& position = positions[i];
+            ImGui::Text("%zu: Position (%.3f, %.3f, %.3f)", i, position.x, position.y, position.z);
+            if (i < normals.size()) {
+                const glm::vec3& normal = normals[i];
+                ImGui::Text("   Normal (%.3f, %.3f, %.3f)", normal.x, normal.y, normal.z);
+            }
+            if (i < textureCoords.size()) {
+                const glm::vec2& uv = textureCoords[i];
+                ImGui::Text("   UV (%.3f, %.3f)", uv.x, uv.y);
+            }
+            if (i < tangents.size()) {
+                const glm::vec4& tangent = tangents[i];
+                ImGui::Text("   Tangent (%.3f, %.3f, %.3f, %.3f)", tangent.x, tangent.y, tangent.z, tangent.w);
+            }
+        }
+        ImGui::TreePop();
+    }
+
+    if (ImGui::TreeNode("Indices")) {
+        for (std::size_t i = 0; i < indices.size(); ++i) {
+            ImGui::Text("%u", indices[i]);
+            if (i + 1 < indices.size() && (i + 1) % 12 != 0) {
+                ImGui::SameLine();
+            }
+        }
+        ImGui::TreePop();
+    }
 }
