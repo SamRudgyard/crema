@@ -1,5 +1,10 @@
 #include "ecs.hpp"
 
+ECS::ECS()
+{
+    entities.push_back(EntityContainer()); // By default, EntityContainer is INVALID_ENTITY
+}
+
 Entity ECS::createEntity()
 {
     if (entityCount >= MAX_ENTITIES) {
@@ -14,7 +19,7 @@ Entity ECS::createEntity()
         if (nEntities >= MAX_ENTITIES) {
             Console::get().error("[ECS::createEntity] Entity slot limit reached.");
         }
-        entity = (Entity)nEntities;
+        entity = nEntities;
     } else {
         // Reuse an available slot
         entity = availableEntities.back();
@@ -26,7 +31,7 @@ Entity ECS::createEntity()
     entityContainer.isAlive = true;
     entityContainer.mask = {};
 
-    if (entity > nEntities) {
+    if (entity >= nEntities) {
         entities.push_back(entityContainer);
     } else {
         entities[entity] = entityContainer;
