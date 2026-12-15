@@ -10,12 +10,6 @@
 
 UserInterface::UserInterface(std::shared_ptr<Platform> platform, std::shared_ptr<Renderer> renderer, GraphicsAPI gfxApi)
     : platform(platform), renderer(renderer)
-#ifndef CREMA_CONSOLE_STDOUT
-      , consoleWindow(std::make_unique<ConsoleWindow>()),
-      windows{consoleWindow.get(), &entityInspectorWindow, &performanceWindow}
-#else
-      , windows{&entityInspectorWindow, &performanceWindow}
-#endif
 {
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
@@ -53,13 +47,11 @@ void UserInterface::update()
 {
     CREMA_PROFILE_METHOD();
 
-    for (UIWindow* window : windows) {
-        if (window == nullptr) {
-            continue;
-        }
-
-        window->update();
-    }
+#ifndef CREMA_CONSOLE_STDOUT
+    consoleWindow.update();
+#endif
+    entityInspectorWindow.update();
+    performanceWindow.update();
 }
 
 void UserInterface::render() const

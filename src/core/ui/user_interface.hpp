@@ -1,7 +1,6 @@
 #pragma once
 
 #include <memory>
-#include <vector>
 
 #ifndef CREMA_CONSOLE_STDOUT
 #include "console_window.hpp"
@@ -63,7 +62,7 @@ public:
      *
      * @return A pointer to the console window.
      */
-    ConsoleWindow* getConsoleWindow() { return consoleWindow.get(); }
+    ConsoleWindow& getConsoleWindow() { return consoleWindow; }
 #endif
 
     /**
@@ -84,9 +83,8 @@ private:
     std::shared_ptr<Platform> platform;
     std::shared_ptr<Renderer> renderer;
 #ifndef CREMA_CONSOLE_STDOUT
-    std::unique_ptr<ConsoleWindow> consoleWindow;
+    ConsoleWindow consoleWindow;
 #endif
     EntityInspectorWindow entityInspectorWindow;
     PerformanceWindow performanceWindow;
-    std::vector<UIWindow*> windows;
 };
