@@ -115,14 +115,16 @@ void OpenGLRenderer::setViewport(int x, int y, int width, int height)
     glViewport(x, y, width, height);
 }
 
-int OpenGLRenderer::getSelectedEntity(const Scene& scene)
+Entity OpenGLRenderer::getSelectedEntity(const Scene& scene)
 {
     CREMA_PROFILE_METHOD();
 
     const Window& window = Engine::get().window;
 
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, mousePickingTexture.fbo); // Inform driver that we plan to write
-    clearScreenBuffer();
+    const GLuint clearValue = INVALID_ENTITY;
+    glClearBufferuiv(GL_COLOR, 0, &clearValue); // Clear 0th index of draw buffer with INVALID_ENTITY
+    glClear(GL_DEPTH_BUFFER_BIT);
 
     static const std::string shadersDirectory = SHADERS_DIR;
     static const std::string vertexSource = readFile(shadersDirectory + "/mouse_picking_vertex.glsl");
@@ -146,7 +148,7 @@ int OpenGLRenderer::getSelectedEntity(const Scene& scene)
             return;
         }
 
-        setUniformUInt(pickingShaderBuffer.id, "entity", entity + 1);
+        setUniformUInt(pickingShaderBuffer.id, "entity", entity);
 
         for (const ModelPrimitive& primitive : model.primitives) {
             const std::shared_ptr<Mesh>& mesh = primitive.getMesh();
@@ -173,12 +175,10 @@ int OpenGLRenderer::getSelectedEntity(const Scene& scene)
     const int windowHeight = window.framebufferSize.y;
     const int x = mousePosition.x;
     const int y = windowHeight - mousePosition.y - 1;
-    int selectedEntity;
+    Entity selectedEntity = INVALID_ENTITY;
 
     // TODO: See how this behaves on high DPI displays...
     glReadPixels(x, y, 1, 1, GL_RED_INTEGER, GL_UNSIGNED_INT, &selectedEntity);
-
-    selectedEntity = selectedEntity - 1; // Undo the +1 earlier. -1 for invalid entity.
 
     // Clean up
     glReadBuffer(GL_NONE);

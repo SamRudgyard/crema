@@ -88,7 +88,7 @@ public:
      * @returns Selected entity, cast to int. -1 if no
      * entity is selected.
      */
-    int getSelectedEntity(const Scene& scene) override;
+    Entity getSelectedEntity(const Scene& scene) override;
 
     /**
      * Render the provided scene.

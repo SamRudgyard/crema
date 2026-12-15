@@ -185,9 +185,9 @@ void Crema::endTick()
 
     // Mouse picking
     if (engine.inputSystem.isMouseButtonPressed(MouseButton::BUTTON_LEFT)) {
-        const int selectedEntity = renderer->getSelectedEntity(currentScene);
-        if (selectedEntity >= 0) {
-            console.log("[Crema] Selected entity " + std::to_string(selectedEntity));
+        engine.selectedEntity = renderer->getSelectedEntity(currentScene);
+        if (engine.selectedEntity != INVALID_ENTITY) {
+            console.log("[Crema] Selected entity " + std::to_string(engine.selectedEntity));
         } else {
             console.log("[Crema] Entity deselected.");
         }

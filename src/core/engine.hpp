@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/profiling/profiler.hpp"
+#include "core/ecs/ecs.hpp"
 #include "core/project/asset_manager.hpp"
 #include "core/project/importers/gltf_importer.hpp"
 #include "core/project/scene_manager.hpp"
@@ -28,6 +29,8 @@ public:
     Time time;
     InputSystem inputSystem;
     Profiler profiler;
+
+    Entity selectedEntity = INVALID_ENTITY;
 
     MeshAssetManager* getMeshAssetManager() { return &meshManager; }
     ModelAssetManager* getModelAssetManager() { return &modelManager; }

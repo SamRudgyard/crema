@@ -1,6 +1,7 @@
 #pragma once
 
 #include "glm/glm.hpp"
+#include "core/ecs/ecs.hpp"
 
 #include <memory>
 
@@ -41,7 +42,7 @@ public:
 
     virtual void releaseExpiredResources() = 0;
 
-    virtual int getSelectedEntity(const Scene& scene) = 0;
+    virtual Entity getSelectedEntity(const Scene& scene) = 0;
 
     virtual void render(const Scene& scene) = 0;
 
