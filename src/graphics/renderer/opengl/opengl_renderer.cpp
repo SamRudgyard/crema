@@ -124,15 +124,15 @@ int OpenGLRenderer::getSelectedEntity(const Scene& scene)
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, mousePickingTexture.fbo); // Inform driver that we plan to write
     clearScreenBuffer();
 
-    // TODO: Decide where to place this, as inefficient to be compiling it every time
-    const std::string shadersDirectory = SHADERS_DIR;
-    const std::string vertexSource = readFile(shadersDirectory + "/mouse_picking_vertex.glsl");
-    const std::string fragmentSource = readFile(shadersDirectory + "/mouse_picking_fragment.glsl");
-    const std::shared_ptr<VertexShader> vertexShader = std::make_shared<VertexShader>(vertexSource);
-    const std::shared_ptr<FragmentShader> fragmentShader = std::make_shared<FragmentShader>(fragmentSource);
-    const std::shared_ptr<Shader> pickingShader = std::make_shared<Shader>(vertexShader, fragmentShader);
-    uploadShader(pickingShader);
-
+    static const std::string shadersDirectory = SHADERS_DIR;
+    static const std::string vertexSource = readFile(shadersDirectory + "/mouse_picking_vertex.glsl");
+    static const std::string fragmentSource = readFile(shadersDirectory + "/mouse_picking_fragment.glsl");
+    static const std::shared_ptr<VertexShader> vertexShader = std::make_shared<VertexShader>(vertexSource);
+    static const std::shared_ptr<FragmentShader> fragmentShader = std::make_shared<FragmentShader>(fragmentSource);
+    static const std::shared_ptr<Shader> pickingShader = std::make_shared<Shader>(vertexShader, fragmentShader);
+    if (shaders.find(pickingShader) == shaders.end()) {
+        uploadShader(pickingShader);
+    }
     const ShaderBuffer pickingShaderBuffer = shaders.at(pickingShader);
     glUseProgram(pickingShaderBuffer.id);
 
@@ -170,7 +170,7 @@ int OpenGLRenderer::getSelectedEntity(const Scene& scene)
     glReadBuffer(GL_COLOR_ATTACHMENT0);
 
     const glm::vec2 mousePosition = Engine::get().inputSystem.getMousePosition();
-    const int windowHeight = Engine::get().window.framebufferSize.y;
+    const int windowHeight = window.framebufferSize.y;
     const int x = mousePosition.x;
     const int y = windowHeight - mousePosition.y - 1;
     int selectedEntity;
