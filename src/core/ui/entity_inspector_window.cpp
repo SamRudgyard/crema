@@ -1,11 +1,65 @@
 #include "entity_inspector_window.hpp"
 
+#include <string>
+#include <vector>
+
 #include "imgui.h"
 
 #include "core/engine.hpp"
 #include "core/ecs/ecs.hpp"
 #include "core/ecs/components.hpp"
 #include "graphics/model_primitive/model_primitive.hpp"
+
+namespace
+{
+    void displayValue(const char* label, const char* value)
+    {
+        if (ImGui::TreeNode(label)) {
+            ImGui::TextUnformatted(value);
+            ImGui::TreePop();
+        }
+    }
+
+    void displayFloat(const char* label, float value)
+    {
+        if (ImGui::TreeNode(label)) {
+            ImGui::PushID(label);
+            ImGui::InputFloat("##value", &value, 0.0f, 0.0f, "%.3f", ImGuiInputTextFlags_ReadOnly);
+            ImGui::PopID();
+            ImGui::TreePop();
+        }
+    }
+
+    void displayVec3(const char* label, const glm::vec3& value)
+    {
+        if (!ImGui::TreeNode(label)) {
+            return;
+        }
+
+        const char* axes[] = { "X", "Y", "Z" };
+        const ImVec4 colours[] = {
+            ImVec4(1.0f, 0.25f, 0.25f, 1.0f),
+            ImVec4(0.25f, 1.0f, 0.25f, 1.0f),
+            ImVec4(0.35f, 0.55f, 1.0f, 1.0f)
+        };
+        float values[] = { value.x, value.y, value.z };
+
+        ImGui::PushID(label);
+        for (int i = 0; i < 3; ++i) {
+            ImGui::PushID(i);
+            ImGui::TextColored(colours[i], "%s", axes[i]);
+            ImGui::SameLine();
+            ImGui::SetNextItemWidth(100.0f);
+            ImGui::InputFloat("##value", &values[i], 0.0f, 0.0f, "%.3f", ImGuiInputTextFlags_ReadOnly);
+            if (i < 2) { // Z
+                ImGui::SameLine();
+            }
+            ImGui::PopID();
+        }
+        ImGui::PopID();
+        ImGui::TreePop();
+    }
+}
 
 void EntityInspectorWindow::update()
 {
@@ -40,39 +94,44 @@ void EntityInspectorWindow::update()
     if (ecs.hasComponent<Transform>(selectedEntity)) {
         const Transform& transform = ecs.getComponent<Transform>(selectedEntity);
         if (ImGui::CollapsingHeader("Transform")) {
-            ImGui::Text("Position: %.3f, %.3f, %.3f", transform.position.x, transform.position.y, transform.position.z);
-            ImGui::Text("Rotation: %.3f, %.3f, %.3f", transform.rotation.x, transform.rotation.y, transform.rotation.z);
-            ImGui::Text("Scale:    %.3f, %.3f, %.3f", transform.scale.x, transform.scale.y, transform.scale.z);
+            displayVec3("Position", transform.position);
+            displayVec3("Rotation", transform.rotation);
+            displayVec3("Scale", transform.scale);
         }
     }
 
     if (ecs.hasComponent<Velocity>(selectedEntity)) {
         const Velocity& velocity = ecs.getComponent<Velocity>(selectedEntity);
         if (ImGui::CollapsingHeader("Velocity")) {
-            ImGui::Text("Velocity: %.3f, %.3f, %.3f", velocity.x, velocity.y, velocity.z);
+            displayFloat("X", velocity.x);
+            displayFloat("Y", velocity.y);
+            displayFloat("Z", velocity.z);
         }
     }
 
     if (ecs.hasComponent<Model>(selectedEntity)) {
         const Model& model = ecs.getComponent<Model>(selectedEntity);
         if (ImGui::CollapsingHeader("Model")) {
-            ImGui::Text("Visible: %s", model.visible ? "Yes" : "No");
-            ImGui::Text("Primitives: %zu", model.primitives.size());
+            displayValue("Visible", model.visible ? "Yes" : "No");
+            if (ImGui::TreeNode("Primitives")) {
+                ImGui::Text("Count: %zu", model.primitives.size());
 
-            for (std::size_t i = 0; i < model.primitives.size(); ++i) {
-                const ModelPrimitive& primitive = model.primitives[i];
-                const std::string label = "Primitive " + std::to_string(i);
-                if (ImGui::TreeNode(label.c_str())) {
-                    if (ImGui::TreeNode("Mesh")) {
-                        displayMesh(primitive.getMesh());
+                for (std::size_t i = 0; i < model.primitives.size(); ++i) {
+                    const ModelPrimitive& primitive = model.primitives[i];
+                    const std::string label = "Primitive " + std::to_string(i);
+                    if (ImGui::TreeNode(label.c_str())) {
+                        if (ImGui::TreeNode("Mesh")) {
+                            displayMesh(primitive.getMesh());
+                            ImGui::TreePop();
+                        }
+                        if (ImGui::TreeNode("Material")) {
+                            displayMaterial(primitive.getMaterial());
+                            ImGui::TreePop();
+                        }
                         ImGui::TreePop();
                     }
-                    if (ImGui::TreeNode("Material")) {
-                        displayMaterial(primitive.getMaterial());
-                        ImGui::TreePop();
-                    }
-                    ImGui::TreePop();
                 }
+                ImGui::TreePop();
             }
         }
     }
@@ -80,11 +139,12 @@ void EntityInspectorWindow::update()
     if (ecs.hasComponent<Camera>(selectedEntity)) {
         const Camera& camera = ecs.getComponent<Camera>(selectedEntity);
         if (ImGui::CollapsingHeader("Camera")) {
-            ImGui::Text("Projection: %s", camera.projectionType == Camera::ProjectionType::PERSPECTIVE ? "Perspective" : "Orthographic");
-            ImGui::Text("Field of view: %.3f degrees", camera.fov);
-            ImGui::Text("Orthographic height: %.3f", camera.orthographicHeight);
-            ImGui::Text("Near plane: %.3f", camera.nearPlane);
-            ImGui::Text("Far plane: %.3f", camera.farPlane);
+            displayValue("Projection", camera.projectionType == Camera::ProjectionType::PERSPECTIVE ? "Perspective" : "Orthographic");
+            displayFloat("Field of view (degrees)", camera.fov);
+            displayFloat("Orthographic height", camera.orthographicHeight);
+            displayFloat("Near plane", camera.nearPlane);
+            displayFloat("Far plane", camera.farPlane);
+            ImGui::TreePop();
         }
     }
 
@@ -98,13 +158,19 @@ void EntityInspectorWindow::displayMaterial(const std::shared_ptr<Material>& mat
         return;
     }
 
-    const Colour albedo = material->getAlbedo();
-    ImGui::Text("Albedo: (%u, %u, %u, %u)",
-        static_cast<unsigned>(albedo.r), static_cast<unsigned>(albedo.g),
-        static_cast<unsigned>(albedo.b), static_cast<unsigned>(albedo.alpha));
+    if (ImGui::TreeNode("Albedo")) {
+        const Colour albedo = material->getAlbedo();
+        ImGui::Text("(%u, %u, %u, %u)",
+            static_cast<unsigned>(albedo.r), static_cast<unsigned>(albedo.g),
+            static_cast<unsigned>(albedo.b), static_cast<unsigned>(albedo.alpha));
+        ImGui::TreePop();
+    }
 
     const auto displayTexture = [](const char* label, const std::shared_ptr<Texture>& texture) {
-        ImGui::Text("%s: %s", label, texture ? texture->getPath().c_str() : "None");
+        if (ImGui::TreeNode(label)) {
+            ImGui::TextUnformatted(texture ? texture->getPath().c_str() : "None");
+            ImGui::TreePop();
+        }
     };
     displayTexture("Albedo texture", material->getAlbedoTexture());
     displayTexture("Specular texture", material->getSpecularTexture());
@@ -124,10 +190,24 @@ void EntityInspectorWindow::displayMesh(const std::shared_ptr<Mesh>& mesh)
     const auto& tangents = mesh->getTangents();
     const std::vector<unsigned int> indices = mesh->getIndices();
 
-    ImGui::Text("Draw mode: %s", mesh->getDrawMode() == DrawMode::TRIANGLES ? "Triangles" : "Lines");
-    ImGui::Text("Vertices: %zu | Indices: %zu", positions.size(), indices.size());
-    ImGui::Text("Attributes: normals %zu, texture coordinates %zu, tangents %zu",
-        normals.size(), textureCoords.size(), tangents.size());
+    if (ImGui::TreeNode("Draw mode")) {
+        ImGui::TextUnformatted(mesh->getDrawMode() == DrawMode::TRIANGLES ? "Triangles" : "Lines");
+        ImGui::TreePop();
+    }
+    if (ImGui::TreeNode("Vertex count")) {
+        ImGui::Text("%zu", positions.size());
+        ImGui::TreePop();
+    }
+    if (ImGui::TreeNode("Index count")) {
+        ImGui::Text("%zu", indices.size());
+        ImGui::TreePop();
+    }
+    if (ImGui::TreeNode("Attribute counts")) {
+        ImGui::Text("Normals: %zu", normals.size());
+        ImGui::Text("Texture coordinates: %zu", textureCoords.size());
+        ImGui::Text("Tangents: %zu", tangents.size());
+        ImGui::TreePop();
+    }
 
     if (ImGui::TreeNode("Vertex data")) {
         for (std::size_t i = 0; i < positions.size(); ++i) {
