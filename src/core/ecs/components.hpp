@@ -27,9 +27,7 @@ struct Transform
 
 struct Velocity
 {
-    float x = 0.0f;
-    float y = 0.0f;
-    float z = 0.0f;
+    glm::vec3 velocity = {0.0f, 0.0f, 0.0f};
 };
 
 struct Model

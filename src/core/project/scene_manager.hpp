@@ -17,6 +17,7 @@ public:
     void unloadScene();
     bool hasScene() const { return currentScene != nullptr; }
     const Scene& getCurrentScene() const { return *currentScene; }
+    Scene& getCurrentScene() { return *currentScene; }
 
 
     void update();
