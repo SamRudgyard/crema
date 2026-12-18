@@ -1,5 +1,8 @@
 #include "entity_inspector_window.hpp"
 
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -159,10 +162,21 @@ void EntityInspectorWindow::displayMaterial(const std::shared_ptr<Material>& mat
     }
 
     if (ImGui::TreeNode("Albedo")) {
-        const Colour albedo = material->getAlbedo();
-        ImGui::Text("(%u, %u, %u, %u)",
-            static_cast<unsigned>(albedo.r), static_cast<unsigned>(albedo.g),
-            static_cast<unsigned>(albedo.b), static_cast<unsigned>(albedo.alpha));
+        const glm::vec4 originalAlbedo = material->getAlbedo().toVec4();
+        glm::vec4 modifiableAlbedo = material->getAlbedo().toVec4();
+        if (ImGui::ColorPicker4("##Albedo", &modifiableAlbedo.x, ImGuiColorEditFlags_AlphaBar)) {
+            if (modifiableAlbedo != originalAlbedo) {
+                const auto toChannel = [](float value) {
+                    return (std::uint8_t)(std::clamp(value, 0.0f, 1.0f) * 255.0f);
+                };
+
+                const std::uint8_t red = toChannel(modifiableAlbedo.r);
+                const std::uint8_t green = toChannel(modifiableAlbedo.g);
+                const std::uint8_t blue = toChannel(modifiableAlbedo.b);
+                const std::uint8_t alpha = toChannel(modifiableAlbedo.a);
+                material->setAlbedo(Colour(red, green, blue, alpha));
+            };
+        }
         ImGui::TreePop();
     }
 
