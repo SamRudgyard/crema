@@ -245,7 +245,7 @@ void EntityInspectorWindow::displayComponentAttribute(const char* attribute, Mat
 void EntityInspectorWindow::displayComponentAttribute(const char* attribute, const std::shared_ptr<Texture>& texture)
 {
     displayComponentAttribute("File Path", texture->getPath());
-    const std::string resolution = texture->getWidth() + " x " + texture->getHeight();
+    const std::string resolution = std::to_string(texture->getWidth()) + " x " + std::to_string(texture->getHeight());
     displayComponentAttribute("Resolution", resolution);
 
     if (renderer) {
