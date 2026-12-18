@@ -359,7 +359,7 @@ void EntityInspectorWindow::displayComponentAttribute(const char* attribute, Col
     ImGui::TextUnformatted(attribute);
     ImGui::TableNextColumn();
 
-    const std::string colourPickerLabel = std::string(attribute) + "ColourPicker";
+    const std::string colourPickerLabel = "##ColourPicker" + std::string(attribute);
     const glm::vec4 originalColour = colour.toVec4();
     glm::vec4 modifiableColour = colour.toVec4();
     if (ImGui::ColorPicker4(colourPickerLabel.c_str(), &modifiableColour.x, ImGuiColorEditFlags_AlphaBar)) {
