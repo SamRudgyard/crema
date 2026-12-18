@@ -7,10 +7,7 @@
 
 #include "glm/gtc/type_ptr.hpp"
 #include "imgui_impl_opengl3.h"
-#ifndef STB_IMAGE_IMPLEMENTATION
-#define STB_IMAGE_IMPLEMENTATION
-#endif
-#include <stb_image.h>
+
 
 #include "core/console/console.hpp"
 #include "core/ecs/components.hpp"
@@ -309,6 +306,24 @@ void OpenGLRenderer::render(const Scene& scene)
     glCheckError();
 }
 
+unsigned int OpenGLRenderer::getTextureID(const std::shared_ptr<Texture>& texture)
+{
+    CREMA_PROFILE_METHOD();
+
+    if (!texture) {
+        Console::get().error("[OpenGLRenderer::getTextureBuffer] Attempting to get texture buffer for texture not loaded to GPU");
+        return 0;
+    }
+
+    if (textures.find(texture) == textures.end()) {
+        Console::get().error("[OpenGLRenderer::getTextureBuffer] Attempting to get texture buffer for texture not loaded to GPU");
+        return 0;
+    }
+
+    std::weak_ptr<Texture> textureKey = texture;
+    return textures[textureKey].id;
+}
+
 
 void OpenGLRenderer::uploadShader(const std::shared_ptr<Shader>& shader)
 {
@@ -573,24 +588,6 @@ void OpenGLRenderer::uploadTexture(const std::shared_ptr<Texture>& texture)
         return; // Texture already uploaded, so return
     }
 
-    if (!doesFileExist(texturePath.c_str())) {
-        Console::get().error("[OpenGLRenderer::uploadTexture] Texture file does not exist: '" + texturePath + "'");
-        return;
-    }
-
-    int textureWidth = 0;
-    int textureHeight = 0;
-    int numColourChannels = 0;
-
-    stbi_set_flip_vertically_on_load(true);
-    unsigned char* data = stbi_load(texturePath.c_str(), &textureWidth, &textureHeight, &numColourChannels, 0);
-    if (!data) {
-        Console::get().error("[OpenGLRenderer::uploadTexture] Texture file could not be loaded: '" + texturePath + "'");
-        return;
-    }
-
-    glCheckError();
-
     std::weak_ptr<Texture> textureKey = texture;
     TextureBuffer& textureBuffer = textures[textureKey];
 
@@ -609,18 +606,22 @@ void OpenGLRenderer::uploadTexture(const std::shared_ptr<Texture>& texture)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glCheckError();
 
-    if (numColourChannels == 4) {
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, textureWidth, textureHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-    } else if (numColourChannels == 3) {
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, textureWidth, textureHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
-    } else if (numColourChannels == 1) {
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RED, textureWidth, textureHeight, 0, GL_RED, GL_UNSIGNED_BYTE, data);
+    const unsigned int width = texture->getWidth();
+    const unsigned int height = texture->getHeight();
+    const unsigned int nColourChannels = texture->getNumberColourChannels();
+    const unsigned char* pixelBuffer = texture->getPixelBuffer();
+
+    if (nColourChannels == 4) {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixelBuffer);
+    } else if (nColourChannels == 3) {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, pixelBuffer);
+    } else if (nColourChannels == 1) {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RED, width, height, 0, GL_RED, GL_UNSIGNED_BYTE, pixelBuffer);
     } else {
-        stbi_image_free(data);
         glBindTexture(GL_TEXTURE_2D, 0);
         releaseTexture(textureBuffer);
         textures.erase(textureKey);
-        Console::get().error("[OpenGLRenderer::uploadTexture] Invalid number of colour channels (expected 1, 3, or 4, but got " + std::to_string(numColourChannels) + ")");
+        Console::get().error("[OpenGLRenderer::uploadTexture] Invalid number of colour channels (expected 1, 3, or 4, but got " + std::to_string(nColourChannels) + ")");
         return;
     }
     glCheckError();
@@ -628,7 +629,6 @@ void OpenGLRenderer::uploadTexture(const std::shared_ptr<Texture>& texture)
     Console::get().logOnDebug("[OpenGLRenderer::uploadTexture] Successfully uploaded Texture '" + texturePath + "' to GPU.");
 
     glGenerateMipmap(GL_TEXTURE_2D);
-    stbi_image_free(data);
     glBindTexture(GL_TEXTURE_2D, 0);
     glCheckError();
 }

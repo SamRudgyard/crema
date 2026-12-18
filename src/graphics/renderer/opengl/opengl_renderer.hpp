@@ -102,6 +102,13 @@ public:
      */
     void render(const Scene& scene) override;
 
+    /**
+     * Get the texture ID from the renderer.
+     * 
+     * @returns texture ID, as uploaded to the GPU.
+     */
+    unsigned int getTextureID(const std::shared_ptr<Texture>& texture) override;
+
 protected:
      /**
      * Uploads the given Shader to the GPU.

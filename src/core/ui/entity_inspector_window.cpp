@@ -12,6 +12,8 @@
 #include "core/ecs/ecs.hpp"
 #include "core/ecs/components.hpp"
 #include "graphics/model_primitive/model_primitive.hpp"
+#include "graphics/renderer/renderer.hpp"
+#include "graphics/texture/texture.hpp"
 
 namespace
 {
@@ -180,9 +182,29 @@ void EntityInspectorWindow::displayMaterial(const std::shared_ptr<Material>& mat
         ImGui::TreePop();
     }
 
-    const auto displayTexture = [](const char* label, const std::shared_ptr<Texture>& texture) {
+    const auto displayTexture = [this](const char* label, const std::shared_ptr<Texture>& texture) {
         if (ImGui::TreeNode(label)) {
             ImGui::TextUnformatted(texture ? texture->getPath().c_str() : "None");
+            if (texture && renderer) {
+                const unsigned int width = texture->getWidth();
+                const unsigned int height = texture->getHeight();
+                const ImTextureID textureID = renderer->getTextureID(texture);
+                if (textureID != 0 && width > 0 && height > 0) {
+                    const ImVec2 available = ImGui::GetContentRegionAvail();
+                    const float scale = std::min({ 1.0f, 128.0f / width, 128.0f / height, available.x / width });
+                    const ImVec2 size(width * scale, height * scale);
+                    const ImVec2 topLeft = ImGui::GetCursorScreenPos();
+                    const ImVec2 bottomRight(topLeft.x + size.x, topLeft.y + size.y);
+                    ImGui::GetWindowDrawList()->AddImage(
+                        ImTextureRef(textureID),
+                        topLeft,
+                        bottomRight,
+                        ImVec2(0.0f, 1.0f),
+                        ImVec2(1.0f, 0.0f)
+                    );
+                    ImGui::Dummy(size);
+                }
+            }
             ImGui::TreePop();
         }
     };

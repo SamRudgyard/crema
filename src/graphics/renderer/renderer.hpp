@@ -52,6 +52,8 @@ public:
 
     virtual void render(const Scene& scene) = 0;
 
+    virtual unsigned int getTextureID(const std::shared_ptr<Texture>& texture) = 0;
+
 protected:
     virtual void uploadShader(const std::shared_ptr<Shader>& shader) = 0;
 

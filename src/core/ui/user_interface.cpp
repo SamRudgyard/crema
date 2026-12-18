@@ -11,6 +11,8 @@
 UserInterface::UserInterface(std::shared_ptr<Platform> platform, std::shared_ptr<Renderer> renderer, GraphicsAPI gfxApi)
     : platform(platform), renderer(renderer)
 {
+    entityInspectorWindow.setRenderer(renderer);
+
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImPlot::CreateContext();
