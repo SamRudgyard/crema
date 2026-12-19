@@ -7,7 +7,6 @@
 #include <vector>
 
 #include "imgui.h"
-#include "imgui_stdlib.h"
 
 #include "core/engine.hpp"
 #include "core/ecs/ecs.hpp"
@@ -16,112 +15,49 @@
 #include "graphics/renderer/renderer.hpp"
 #include "graphics/texture/texture.hpp"
 
-void EntityInspectorWindow::displayComponentAttribute(const char* attribute, bool& value)
+bool EntityInspectorWindow::beginComponent(const std::string& componentName)
 {
-    ImGui::Separator();
-
-    const std::string attributeStr = std::string(attribute);
-    const std::string tableLabel = "Table" + attributeStr;
-    if (!ImGui::BeginTable(tableLabel.c_str(), 2)) {
-        return;
+    if (!ImGui::CollapsingHeader(componentName.c_str())) {
+        return false;
     }
 
-    ImGui::TableNextRow();
-    ImGui::TableNextColumn();
-    ImGui::TextUnformatted(attribute);
-    ImGui::TableNextColumn();
+    const std::string tableLabel = "Table" + componentName;
+    ImGuiTableFlags flags = ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_BordersInnerH;
 
-    const std::string checkboxLabel = "##Checkbox" + attributeStr;
-    ImGui::Checkbox(checkboxLabel.c_str(), &value);
-
-    ImGui::EndTable();
+    if (!ImGui::BeginTable(tableLabel.c_str(), 2, flags)) {
+        return false;
+    }
+    return true;
 }
 
-void EntityInspectorWindow::displayComponentAttribute(const char* attribute, float& value)
+void EntityInspectorWindow::displayAttribute(const std::string& attribute)
 {
-    ImGui::Separator();
-
-    const std::string attributeStr = std::string(attribute);
-    const std::string tableLabel = "Table" + attributeStr;
-    if (!ImGui::BeginTable(tableLabel.c_str(), 2)) {
-        return;
-    }
-
     ImGui::TableNextRow();
     ImGui::TableNextColumn();
-    ImGui::TextUnformatted(attribute);
+    ImGui::TextUnformatted(attribute.c_str());
     ImGui::TableNextColumn();
+}
 
-    ImGui::SetNextItemWidth(100.0f);
-    const std::string inputLabel = "##Input" + attributeStr;
-    ImGui::PushID(inputLabel.c_str());
-    ImGui::InputFloat(inputLabel.c_str(), &value, 0.0f, 0.0f, "%.3f");
+void EntityInspectorWindow::displayBool(const std::string& label, bool& value)
+{
+    displayAttribute(label);
+    ImGui::PushID(label.c_str());
+    ImGui::Checkbox("##value", &value);
     ImGui::PopID();
-
-    ImGui::EndTable();
 }
 
-void EntityInspectorWindow::displayComponentAttribute(const char* attribute, const std::string& value)
+void EntityInspectorWindow::displayFloat(const std::string& label, float& value)
 {
-    ImGui::Separator();
-
-    const std::string attributeStr = std::string(attribute);
-    const std::string tableLabel = "Table" + attributeStr;
-    if (!ImGui::BeginTable(tableLabel.c_str(), 2)) {
-        return;
-    }
-
-    ImGui::TableNextRow();
-    ImGui::TableNextColumn();
-    ImGui::TextUnformatted(attribute);
-    ImGui::TableNextColumn();
-
+    displayAttribute(label);
+    ImGui::PushID(label.c_str());
     ImGui::SetNextItemWidth(100.0f);
-    const std::string inputLabel = "##Input" + attributeStr;
-    ImGui::PushID(inputLabel.c_str());
-    ImGui::TextUnformatted(value.c_str());
+    ImGui::InputFloat("##value", &value, 0.0f, 0.0f, "%.3f");
     ImGui::PopID();
-
-    ImGui::EndTable();
 }
 
-void EntityInspectorWindow::displayComponentAttribute(const char* attribute, std::string& value)
+void EntityInspectorWindow::displayVec3(const std::string& label, glm::vec3& value)
 {
-    ImGui::Separator();
-
-    const std::string attributeStr = std::string(attribute);
-    const std::string tableLabel = "Table" + attributeStr;
-    if (!ImGui::BeginTable(tableLabel.c_str(), 2)) {
-        return;
-    }
-
-    ImGui::TableNextRow();
-    ImGui::TableNextColumn();
-    ImGui::TextUnformatted(attribute);
-    ImGui::TableNextColumn();
-
-    ImGui::SetNextItemWidth(100.0f);
-    const std::string inputLabel = "##Input" + attributeStr;
-    ImGui::PushID(inputLabel.c_str());
-    ImGui::InputText(inputLabel.c_str(), &value);
-    ImGui::PopID();
-
-    ImGui::EndTable();
-}
-
-void EntityInspectorWindow::displayComponentAttribute(const char* attribute, glm::vec3& value)
-{
-    ImGui::Separator();
-
-    const std::string tableLabel = "Table" + std::string(attribute);
-    if (!ImGui::BeginTable(tableLabel.c_str(), 2)) {
-        return;
-    }
-
-    ImGui::TableNextRow();
-    ImGui::TableNextColumn();
-    ImGui::TextUnformatted(attribute);
-    ImGui::TableNextColumn();
+    displayAttribute(label);
 
     static const char* axes[] = { "X", "Y", "Z" };
     static const ImVec4 colours[] = {
@@ -129,147 +65,164 @@ void EntityInspectorWindow::displayComponentAttribute(const char* attribute, glm
         ImVec4(0.25f, 1.0f, 0.25f, 1.0f),
         ImVec4(0.35f, 0.55f, 1.0f, 1.0f)
     };
-    float values[] = { value.x, value.y, value.z };
+    float* values[] = { &value.x, &value.y, &value.z };
 
     for (unsigned int i = 0; i < 3; i++) {
         ImGui::TextColored(colours[i], "%s", axes[i]);
         ImGui::SameLine();
         ImGui::SetNextItemWidth(100.0f);
-        const std::string id = std::string(attribute) + std::string(axes[i]);
-        const std::string inputLabel = "##Input" + id;
-        ImGui::PushID(id.c_str());
-        ImGui::InputFloat(inputLabel.c_str(), &values[i], 0.0f, 0.0f, "%.3f");
+        ImGui::PushID(label.c_str());
+        ImGui::PushID(axes[i]);
+        ImGui::InputFloat("##value", values[i], 0.0f, 0.0f, "%.3f");
+        ImGui::PopID();
         ImGui::PopID();
     }
-
-    ImGui::EndTable();
 }
-template <typename T>
-void EntityInspectorWindow::displayComponentAttribute(const char* attribute, std::vector<T>& value)
-{
-    ImGui::Separator();
 
-    const std::string tableLabel = "Table" + std::string(attribute);
-    if (!ImGui::BeginTable(tableLabel.c_str(), 2)) {
+void EntityInspectorWindow::displayModelPrimitives(const std::string& label, std::vector<ModelPrimitive>& primitives)
+{
+    displayAttribute(label);
+
+    ImGui::Text("Number of Primitives: %u", primitives.size());
+
+    if (!ImGui::BeginTabBar("PrimitivesTabBar")) {
         return;
     }
 
-    ImGui::TableNextRow();
-    ImGui::TableNextColumn();
-    ImGui::TextUnformatted(attribute);
-    ImGui::TableNextColumn();
+    for (unsigned int i = 0; i < primitives.size(); i++) {
+        const std::string tabLabel = "Primitive " + std::to_string(i);
+        if (!ImGui::BeginTabItem(tabLabel.c_str())) {
+            continue;
+        }
 
-    ImGui::Text("Count: %zu", value.size());
+        ModelPrimitive& primitive = primitives[i];
+        displayMesh(primitive.getMesh());
+        displayMaterial(primitive.getMaterial());
+        if (ImGui::TreeNodeEx("Local Transform", ImGuiTreeNodeFlags_Framed)) {
+            glm::mat4 localTransform = primitive.getLocalTransform();
+            displayMat4(localTransform);
+            ImGui::TreePop();
+        }
 
-    for (unsigned int i = 0; i < value.size(); i++) {
-        displayComponentAttribute("Element", value[i]);
+        ImGui::EndTabItem();
     }
 
-    ImGui::EndTable();
+    ImGui::EndTabBar();
 }
 
-void EntityInspectorWindow::displayComponentAttribute(const char* attribute, ModelPrimitive& primitive)
+void EntityInspectorWindow::displayMat4(glm::mat4& matrix)
 {
-    const std::string attributeStr = std::string(attribute);
-    const std::string meshAttribute = attributeStr + "Mesh";
-    displayComponentAttribute(meshAttribute.c_str(), primitive.getMesh());
-    const std::string materialAttribute = attributeStr + "Material";
-    displayComponentAttribute(materialAttribute.c_str(), primitive.getMaterial());
-    const std::string localTransformAttribute = attributeStr + "LocalTransform";
+    ImGui::BeginTable("TableMat4", 4);
 
-    const glm::mat4 originalTransform = primitive.getLocalTransform();
-    glm::mat4 modifiableTransform = primitive.getLocalTransform();
-    displayComponentAttribute(localTransformAttribute.c_str(), modifiableTransform);
-    // TODO: Set local transform
-}
-
-void EntityInspectorWindow::displayComponentAttribute(const char* attribute, glm::mat4& matrix)
-{
-    ImGui::Separator();
-
-    const std::string tableLabel = "Table" + std::string(attribute);
-    if (!ImGui::BeginTable(tableLabel.c_str(), 2)) {
-        return;
-    }
-
-    ImGui::TableNextRow();
-    ImGui::TableNextColumn();
-    ImGui::TextUnformatted(attribute);
-    ImGui::TableNextColumn();
-
-    // TODO: Display matrix elements
-
-    ImGui::EndTable();
-}
-
-template <typename T>
-void EntityInspectorWindow::displayComponentAttribute(const char* attribute, const std::shared_ptr<T>& ptr)
-{
-    if (!ptr) {
-        ImGui::Separator();
+    for (unsigned int row = 0; row <= 3; row++) {
         ImGui::TableNextRow();
         ImGui::TableNextColumn();
-        ImGui::TextUnformatted(attribute);
+        ImGui::Text("%.3f", matrix[row].x);
         ImGui::TableNextColumn();
+        ImGui::Text("%.3f", matrix[row].y);
+        ImGui::TableNextColumn();
+        ImGui::Text("%.3f", matrix[row].z);
+        ImGui::TableNextColumn();
+        ImGui::Text("%.3f", matrix[row].w);
+    }
 
+    ImGui::EndTable();
+}
+
+void EntityInspectorWindow::displayMesh(const std::shared_ptr<Mesh>& mesh)
+{
+    if (!ImGui::TreeNodeEx("Mesh", ImGuiTreeNodeFlags_Framed)) {
+        return;
+    }
+
+    const auto& positions = mesh->getPositions();
+    const auto& normals = mesh->getNormals();
+    const auto& textureCoords = mesh->getTextureCoords();
+    const auto& tangents = mesh->getTangents();
+    const std::vector<unsigned int> indices = mesh->getIndices();
+
+    ImGui::TextUnformatted("Draw Mode:");
+    ImGui::SameLine();
+    static DrawMode selectedDrawMode = mesh->getDrawMode();
+    if (ImGui::RadioButton("Triangles", selectedDrawMode == DrawMode::TRIANGLES)) {
+        mesh->setDrawMode(DrawMode::TRIANGLES);
+    }
+    ImGui::SameLine();
+    if (ImGui::RadioButton("Lines", selectedDrawMode == DrawMode::LINES)) {
+        mesh->setDrawMode(DrawMode::LINES);
+    }
+
+    ImGui::Text("Number of Positions: %u", positions.size());
+    ImGui::Text("Number of Normals: %u", normals.size());
+    ImGui::Text("Number of Texture Coords: %u", textureCoords.size());
+    ImGui::Text("Number of Tangents: %u", tangents.size());
+    ImGui::Text("Number of Indices: %u", indices.size());
+
+    ImGui::TreePop();
+}
+
+void EntityInspectorWindow::displayMaterial(const std::shared_ptr<Material>& material) {
+    if (!ImGui::TreeNodeEx("Material", ImGuiTreeNodeFlags_Framed)) {
+        return;
+    }
+
+    Colour modifiableAlbedo = material->getAlbedo();
+    if (ImGui::TreeNodeEx("Albedo", ImGuiTreeNodeFlags_Framed)) {
+        displayColour("Albedo", modifiableAlbedo);
+        ImGui::TreePop();
+    }
+    if (modifiableAlbedo != material->getAlbedo()) {
+        material->setAlbedo(modifiableAlbedo);
+    }
+
+    displayTexture(material->getAlbedoTexture());
+    displayTexture(material->getSpecularTexture());
+    displayTexture(material->getNormalTexture());
+
+    ImGui::TreePop();
+}
+
+void EntityInspectorWindow::displayTexture(const std::shared_ptr<Texture>& texture)
+{
+    if (!texture) {
         ImGui::TextColored(ImVec4(1.0f, 0.25f, 0.25f, 1.0f), "nullptr");
         return;
     }
 
-    displayComponentAttribute(attribute, *(ptr.get()));
-}
-
-void EntityInspectorWindow::displayComponentAttribute(const char* attribute, Mesh& mesh)
-{
-    const auto& positions = mesh.getPositions();
-    const auto& normals = mesh.getNormals();
-    const auto& textureCoords = mesh.getTextureCoords();
-    const auto& tangents = mesh.getTangents();
-    const std::vector<unsigned int> indices = mesh.getIndices();
-
-    // TODO: Display each of Mesh's members. Offload to the std::vector<T> method, where the values should not be editable for the moment.
-}
-
-void EntityInspectorWindow::displayComponentAttribute(const char* attribute, Material& material) {
-    Colour modifiableAlbedo = material.getAlbedo();
-    displayComponentAttribute("Albedo", modifiableAlbedo);
-    if (modifiableAlbedo != material.getAlbedo()) {
-        material.setAlbedo(modifiableAlbedo);
+    std::string label;
+    switch (texture->getType()) {
+    case TextureType::DIFFUSE:
+        label = "Albedo Texture";
+        break;
+    case TextureType::NORMAL:
+        label = "Normal Texture";
+        break;
+    case TextureType::SPECULAR:
+        label = "Specular Texture";
+        break;
+    default:
+        Console::get().error("[EntityInspectorWindow::displayTexture] Unknown texture type!");
     }
 
-    displayComponentAttribute("Albedo Texture", material.getAlbedoTexture());
-    displayComponentAttribute("Specular Texture", material.getSpecularTexture());
-    displayComponentAttribute("Normal Texture", material.getNormalTexture());
-}
+    if (!ImGui::TreeNodeEx(label.c_str(), ImGuiTreeNodeFlags_Framed)) {
+        return;
+    }
 
-void EntityInspectorWindow::displayComponentAttribute(const char* attribute, const std::shared_ptr<Texture>& texture)
-{
-    displayComponentAttribute("File Path", texture->getPath());
+    ImGui::TextWrapped("File Path: %s", texture->getPath().c_str());
     const std::string resolution = std::to_string(texture->getWidth()) + " x " + std::to_string(texture->getHeight());
-    displayComponentAttribute("Resolution", resolution);
+    ImGui::Text("Resolution: %s", resolution.c_str());
 
     if (renderer) {
         ImTextureData textureData;
         textureData.Create(ImTextureFormat_RGBA32, texture->getWidth(), texture->getHeight());
         textureData.SetTexID(renderer->getTextureID(texture));
-        displayComponentAttribute("Image", textureData);
+        displayInteractiveTexture(textureData);
     }
+    ImGui::TreePop();
 }
 
-void EntityInspectorWindow::displayComponentAttribute(const char* attribute, ImTextureData& textureData)
+void EntityInspectorWindow::displayInteractiveTexture(ImTextureData& textureData)
 {
-    ImGui::Separator();
-
-    const std::string tableLabel = "Table" + std::string(attribute);
-    if (!ImGui::BeginTable(tableLabel.c_str(), 2)) {
-        return;
-    }
-
-    ImGui::TableNextRow();
-    ImGui::TableNextColumn();
-    ImGui::TextUnformatted(attribute);
-    ImGui::TableNextColumn();
-
     const ImVec2 available = ImGui::GetContentRegionAvail();
     const ImGuiID zoomID = ImGui::GetID("##texture_zoom");
     const ImGuiID panXID = ImGui::GetID("##texture_pan_x");
@@ -280,6 +233,10 @@ void EntityInspectorWindow::displayComponentAttribute(const char* attribute, ImT
     float panY = state->GetFloat(panYID, 0.0f);
     float width = textureData.Width;
     float height = textureData.Height;
+    if (width == 0.0f || height == 0.0f) {
+        ImGui::TextUnformatted("No image data");
+        return;
+    }
     float heightOverWidth = height/width;
 
     ImGui::Text("%.0f%%", zoom * 100.0f);
@@ -297,7 +254,6 @@ void EntityInspectorWindow::displayComponentAttribute(const char* attribute, ImT
     if (!ImGui::BeginChild("##texture_canvas", ImVec2(available.x, canvasHeight), true, ImGuiWindowFlags_NoScrollbar)) {
         ImGui::TextUnformatted("Unable to create texture canvas!");
         ImGui::EndChild();
-        ImGui::EndTable();
         return;
     }
 
@@ -342,27 +298,14 @@ void EntityInspectorWindow::displayComponentAttribute(const char* attribute, ImT
     state->SetFloat(panYID, panY);
 
     ImGui::EndChild();
-    ImGui::EndTable();
 }
 
-void EntityInspectorWindow::displayComponentAttribute(const char* attribute, Colour& colour)
+void EntityInspectorWindow::displayColour(const std::string& label, Colour& colour)
 {
-    ImGui::Separator();
-
-    const std::string tableLabel = "Table" + std::string(attribute);
-    if (!ImGui::BeginTable(tableLabel.c_str(), 2)) {
-        return;
-    }
-
-    ImGui::TableNextRow();
-    ImGui::TableNextColumn();
-    ImGui::TextUnformatted(attribute);
-    ImGui::TableNextColumn();
-
-    const std::string colourPickerLabel = "##ColourPicker" + std::string(attribute);
+    ImGui::PushID(label.c_str());
     const glm::vec4 originalColour = colour.toVec4();
     glm::vec4 modifiableColour = colour.toVec4();
-    if (ImGui::ColorPicker4(colourPickerLabel.c_str(), &modifiableColour.x, ImGuiColorEditFlags_AlphaBar)) {
+    if (ImGui::ColorPicker4("##ColourPicker", &modifiableColour.x, ImGuiColorEditFlags_AlphaBar)) {
         if (modifiableColour != originalColour) {
             const auto toChannel = [](float value) {
                 return (std::uint8_t)(std::clamp(value, 0.0f, 1.0f) * 255.0f);
@@ -374,8 +317,7 @@ void EntityInspectorWindow::displayComponentAttribute(const char* attribute, Col
             colour.a = toChannel(modifiableColour.a);
         };
     }
-
-    ImGui::EndTable();
+    ImGui::PopID();
 }
 
 void EntityInspectorWindow::update()
@@ -410,37 +352,40 @@ void EntityInspectorWindow::update()
 
     if (ecs.hasComponent<Transform>(selectedEntity)) {
         Transform& transform = ecs.getComponent<Transform>(selectedEntity);
-        if (ImGui::CollapsingHeader("Transform")) {
-            displayComponentAttribute("Position", transform.position);
-            displayComponentAttribute("Rotation", transform.rotation);
-            displayComponentAttribute("Scale", transform.scale);
+        if (beginComponent("Transform")) {
+            displayVec3("Position", transform.position);
+            displayVec3("Rotation", transform.rotation);
+            displayVec3("Scale", transform.scale);
+            ImGui::EndTable();
         }
     }
 
     if (ecs.hasComponent<Velocity>(selectedEntity)) {
         Velocity& velocity = ecs.getComponent<Velocity>(selectedEntity);
-        if (ImGui::CollapsingHeader("Velocity")) {
-            displayComponentAttribute("Velocity", velocity.velocity);
+        if (beginComponent("Velocity")) {
+            displayVec3("Velocity", velocity.velocity);
+            ImGui::EndTable();
         }
     }
 
     if (ecs.hasComponent<Model>(selectedEntity)) {
         Model& model = ecs.getComponent<Model>(selectedEntity);
-        if (ImGui::CollapsingHeader("Model")) {
-            displayComponentAttribute("Visible", model.visible);
-            displayComponentAttribute("Primitives", model.primitives);
+        if (beginComponent("Model")) {
+            displayBool("Visible", model.visible);
+            displayModelPrimitives("Primitives", model.primitives);
+            ImGui::EndTable();
         }
     }
 
     if (ecs.hasComponent<Camera>(selectedEntity)) {
         Camera& camera = ecs.getComponent<Camera>(selectedEntity);
-        if (ImGui::CollapsingHeader("Camera")) {
+        if (beginComponent("Camera")) {
             // displayValue("Projection", camera.projectionType == Camera::ProjectionType::PERSPECTIVE ? "Perspective" : "Orthographic");
-            displayComponentAttribute("Field of View (degrees)", camera.fov);
-            displayComponentAttribute("Orthographic Height", camera.orthographicHeight);
-            displayComponentAttribute("Near Plane", camera.nearPlane);
-            displayComponentAttribute("Far Plane", camera.farPlane);
-            ImGui::TreePop();
+            displayFloat("Field of View (degrees)", camera.fov);
+            displayFloat("Orthographic Height", camera.orthographicHeight);
+            displayFloat("Near Plane", camera.nearPlane);
+            displayFloat("Far Plane", camera.farPlane);
+            ImGui::EndTable();
         }
     }
 
