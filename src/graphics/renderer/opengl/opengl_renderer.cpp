@@ -641,6 +641,9 @@ void OpenGLRenderer::initialiseMousePickingTexture()
 {
     CREMA_PROFILE_METHOD();
 
+    // Delete previous textures from GPU if needed
+    releaseMousePickingTexture();
+
     const Window& window = Engine::get().window;
     mousePickingTexture.width = window.framebufferSize.x;
     mousePickingTexture.height = window.framebufferSize.y;
