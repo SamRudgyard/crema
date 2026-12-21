@@ -188,12 +188,12 @@ Entity OpenGLRenderer::getSelectedEntity(const Scene& scene)
     glReadBuffer(GL_COLOR_ATTACHMENT0);
 
     const glm::vec2 mousePosition = Engine::get().inputSystem.getMousePosition();
-    const int windowHeight = window.framebufferSize.y;
-    const int x = mousePosition.x;
-    const int y = windowHeight - mousePosition.y - 1;
+    const glm::vec2 mousePosInFramebufferSpace = mousePosition * window.framebufferSize / window.windowSize;
+    const int framebufferHeight = window.framebufferSize.y;
+    const int x = mousePosInFramebufferSpace.x;
+    const int y = framebufferHeight - mousePosInFramebufferSpace.y - 1;
     Entity selectedEntity = INVALID_ENTITY;
 
-    // TODO: See how this behaves on high DPI displays...
     glReadPixels(x, y, 1, 1, GL_RED_INTEGER, GL_UNSIGNED_INT, &selectedEntity);
 
     // Clean up
