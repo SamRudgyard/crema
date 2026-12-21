@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "imgui.h"
+#include "ImGuizmo.h"
 #include "glm/gtc/type_ptr.hpp"
 
 #include "core/engine.hpp"
@@ -15,6 +16,59 @@
 #include "graphics/model_primitive/model_primitive.hpp"
 #include "graphics/renderer/renderer.hpp"
 #include "graphics/texture/texture.hpp"
+
+namespace
+{
+void displayTransformGizmo(Transform& transform, const ECS& ecs, ImGuizmo::OPERATION operation)
+{
+    const glm::vec2 framebufferSize = Engine::get().window.framebufferSize;
+    const float aspectRatio = framebufferSize.x / std::max(framebufferSize.y, 1.0f);
+    glm::mat4 view(1.0f);
+    glm::mat4 projection(1.0f);
+    bool hasCamera = false;
+    bool isOrthographic = false;
+
+    ecs.forEach<Camera, Transform>([&](const Entity&, const Camera& camera, const Transform& cameraTransform) {
+        view = camera.getViewMatrix(cameraTransform);
+        projection = camera.getProjectionMatrix(aspectRatio);
+        isOrthographic = camera.projectionType == Camera::ProjectionType::ORTHOGRAPHIC;
+        hasCamera = true;
+    });
+    if (!hasCamera) {
+        return;
+    }
+
+    const ImGuiViewport* viewport = ImGui::GetMainViewport();
+    ImGuizmo::SetRect(viewport->Pos.x, viewport->Pos.y, viewport->Size.x, viewport->Size.y);
+    ImGuizmo::SetOrthographic(isOrthographic);
+
+    glm::mat4 matrix = transform.toMatrix();
+    if (!ImGuizmo::Manipulate(
+        glm::value_ptr(view),
+        glm::value_ptr(projection),
+        operation,
+        ImGuizmo::LOCAL,
+        glm::value_ptr(matrix)
+    )) {
+        return;
+    }
+
+    if (operation == ImGuizmo::TRANSLATE) {
+        transform.position = glm::vec3(matrix[3]);
+    } else {
+        float position[3];
+        float rotation[3];
+        float scale[3];
+        ImGuizmo::DecomposeMatrixToComponents(glm::value_ptr(matrix), position, rotation, scale);
+
+        if (operation == ImGuizmo::ROTATE) {
+            transform.rotation = glm::radians(glm::vec3(rotation[0], rotation[1], rotation[2]));
+        } else if (operation == ImGuizmo::SCALE) {
+            transform.scale = glm::vec3(scale[0], scale[1], scale[2]);
+        }
+    }
+}
+}
 
 bool EntityInspectorWindow::beginComponent(const std::string& componentName)
 {
@@ -351,9 +405,23 @@ void EntityInspectorWindow::update()
 
     ImGui::Text("Entity %u", selectedEntity);
 
+    Transform* selectedTransform = nullptr;
     if (ecs.hasComponent<Transform>(selectedEntity)) {
         Transform& transform = ecs.getComponent<Transform>(selectedEntity);
+        selectedTransform = &transform;
         if (beginComponent("Transform")) {
+            displayAttribute("Gizmo");
+            if (ImGui::RadioButton("Move", transformGizmoOperation == ImGuizmo::TRANSLATE)) {
+                transformGizmoOperation = ImGuizmo::TRANSLATE;
+            }
+            ImGui::SameLine();
+            if (ImGui::RadioButton("Rotate", transformGizmoOperation == ImGuizmo::ROTATE)) {
+                transformGizmoOperation = ImGuizmo::ROTATE;
+            }
+            ImGui::SameLine();
+            if (ImGui::RadioButton("Scale", transformGizmoOperation == ImGuizmo::SCALE)) {
+                transformGizmoOperation = ImGuizmo::SCALE;
+            }
             displayVec3("Position", transform.position);
             displayVec3("Rotation", transform.rotation);
             displayVec3("Scale", transform.scale);
@@ -391,4 +459,8 @@ void EntityInspectorWindow::update()
     }
 
     ImGui::End();
+
+    if (selectedTransform) {
+        displayTransformGizmo(*selectedTransform, ecs, transformGizmoOperation);
+    }
 }

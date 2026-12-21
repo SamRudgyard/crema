@@ -41,6 +41,7 @@ public:
     TextureAssetManager* getTextureAssetManager() { return &textureManager; }
 
     GLTFImporter& getGLTFImporter() { return gltfImporter; }
+    const SceneManager* getSceneManager() const { return &sceneManager; }
     SceneManager* getSceneManager() { return &sceneManager; }
 
 private:

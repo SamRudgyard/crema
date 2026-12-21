@@ -7,6 +7,7 @@
 
 #include "glm/glm.hpp"
 #include "imgui.h"
+#include "ImGuizmo.h"
 
 class Material;
 class Mesh;
@@ -23,6 +24,7 @@ public:
 
 private:
     bool isOpen = true;
+    ImGuizmo::OPERATION transformGizmoOperation = ImGuizmo::TRANSLATE;
     std::shared_ptr<Renderer> renderer;
 
     bool beginComponent(const std::string& componentName);

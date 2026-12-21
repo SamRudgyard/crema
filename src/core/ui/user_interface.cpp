@@ -2,6 +2,7 @@
 
 #include "imgui.h"
 #include "implot.h"
+#include "ImGuizmo.h"
 
 #include "core/profiling/profile_method.hpp"
 #include "graphics/material/material.hpp"
@@ -43,6 +44,7 @@ void UserInterface::newFrame() const
     renderer->newUIFrame();
     platform->newUIFrame();
     ImGui::NewFrame();
+    ImGuizmo::BeginFrame();
 }
 
 void UserInterface::update()
@@ -64,5 +66,5 @@ void UserInterface::render() const
 
 bool UserInterface::isMouseOverUI() const
 {
-    return ImGui::GetIO().WantCaptureMouse;
+    return ImGui::GetIO().WantCaptureMouse || ImGuizmo::IsOver() || ImGuizmo::IsUsingAny();
 }
