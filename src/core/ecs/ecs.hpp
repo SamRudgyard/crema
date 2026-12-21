@@ -20,6 +20,7 @@ inline constexpr std::size_t MAX_ENTITIES   = 5000;
 inline constexpr std::size_t MAX_COMPONENTS = 64;
 
 using Entity = std::uint32_t;
+inline constexpr Entity INVALID_ENTITY = 0;
 using ComponentType = std::size_t;
 using ComponentMask = std::bitset<MAX_COMPONENTS>;
 
@@ -313,7 +314,7 @@ private:
  */
 struct EntityContainer
 {
-    Entity entity = 0;
+    Entity entity = INVALID_ENTITY;
     ComponentMask mask{};
     bool isAlive = false;
 };
@@ -324,7 +325,7 @@ struct EntityContainer
 class ECS
 {
 public:
-    ECS() = default;
+    ECS();
     ~ECS() = default;
 
     ECS(const ECS&) = delete;

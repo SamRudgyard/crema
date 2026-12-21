@@ -7,10 +7,7 @@
 
 #include "glm/gtc/type_ptr.hpp"
 #include "imgui_impl_opengl3.h"
-#ifndef STB_IMAGE_IMPLEMENTATION
-#define STB_IMAGE_IMPLEMENTATION
-#endif
-#include <stb_image.h>
+
 
 #include "core/console/console.hpp"
 #include "core/ecs/components.hpp"
@@ -38,6 +35,8 @@ OpenGLRenderer::~OpenGLRenderer()
         releaseTexture(textureEntry.second);
     }
 
+    releaseMousePickingTexture();
+
     shaders.clear();
     meshes.clear();
     textures.clear();
@@ -64,11 +63,28 @@ void OpenGLRenderer::initialiseGraphics(void* loaderFunc)
     glCullFace(GL_BACK);                                    // Cull back faces
     glFrontFace(GL_CCW);                                    // Front faces are counter clockwise
     glEnable(GL_CULL_FACE);                                 // Enable backface culling
+
+    initialiseMousePickingTexture();
 }
 
 void OpenGLRenderer::initialiseImGui()
 {
     ImGui_ImplOpenGL3_Init("#version 330");
+}
+
+void OpenGLRenderer::newUIFrame()
+{
+    ImGui_ImplOpenGL3_NewFrame();
+}
+
+void OpenGLRenderer::renderUI()
+{
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+}
+
+void OpenGLRenderer::shutdownUI()
+{
+    ImGui_ImplOpenGL3_Shutdown();
 }
 
 void OpenGLRenderer::clearBackground(const glm::vec4& colour)
@@ -111,11 +127,86 @@ void OpenGLRenderer::setViewport(int x, int y, int width, int height)
     glViewport(x, y, width, height);
 }
 
+Entity OpenGLRenderer::getSelectedEntity(const Scene& scene)
+{
+    CREMA_PROFILE_METHOD();
+
+    const Window& window = Engine::get().window;
+    if (mousePickingTexture.width != window.framebufferSize.x || mousePickingTexture.height != window.framebufferSize.y) {
+        // Change in size of the framebuffer - need to regenerate texture!
+        initialiseMousePickingTexture();
+    }
+
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, mousePickingTexture.fbo); // Inform driver that we plan to write
+    const GLuint clearValue = INVALID_ENTITY;
+    glClearBufferuiv(GL_COLOR, 0, &clearValue); // Clear 0th index of draw buffer with INVALID_ENTITY
+    glClear(GL_DEPTH_BUFFER_BIT);
+
+    static const std::string shadersDirectory = SHADERS_DIR;
+    static const std::string vertexSource = readFile(shadersDirectory + "/mouse_picking_vertex.glsl");
+    static const std::string fragmentSource = readFile(shadersDirectory + "/mouse_picking_fragment.glsl");
+    static const std::shared_ptr<VertexShader> vertexShader = std::make_shared<VertexShader>(vertexSource);
+    static const std::shared_ptr<FragmentShader> fragmentShader = std::make_shared<FragmentShader>(fragmentSource);
+    static const std::shared_ptr<Shader> pickingShader = std::make_shared<Shader>(vertexShader, fragmentShader);
+    if (shaders.find(pickingShader) == shaders.end()) {
+        uploadShader(pickingShader);
+    }
+    const ShaderBuffer pickingShaderBuffer = shaders.at(pickingShader);
+    glUseProgram(pickingShaderBuffer.id);
+
+    const float framebufferAspectRatio = window.framebufferSize.x / std::max(window.framebufferSize.y, 1.0f);
+    const ECS& ecs = scene.getECS();
+    ecs.forEach<Camera, Transform>([&](const Entity&, const Camera& camera, const Transform& transform) {
+        setUniformMat4(pickingShaderBuffer.id, "cameraMatrix", camera.getCameraMatrix(transform, framebufferAspectRatio));
+    });
+    ecs.forEach<Model, Transform>([&](const Entity& entity, const Model& model, const Transform& transform) {
+        if (!model.visible) {
+            return;
+        }
+
+        setUniformUInt(pickingShaderBuffer.id, "entity", entity);
+
+        for (const ModelPrimitive& primitive : model.primitives) {
+            const std::shared_ptr<Mesh>& mesh = primitive.getMesh();
+            if (!mesh) {
+                continue;
+            }
+
+            setUniformMat4(pickingShaderBuffer.id, "model", transform.toMatrix() * primitive.getLocalTransform());
+
+            uploadMesh(mesh);
+            glBindVertexArray(this->meshes[mesh].vao);
+            glDrawElements(GL_TRIANGLES, mesh->getNumIndices(), GL_UNSIGNED_INT, NULL);
+        }
+    });
+
+    glUseProgram(0); // Unbind shader program
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0); // Bind back the default framebuffer
+
+    // Now find the entity that was clicked
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, mousePickingTexture.fbo); // Inform driver that we plan to read
+    glReadBuffer(GL_COLOR_ATTACHMENT0);
+
+    const glm::vec2 mousePosition = Engine::get().inputSystem.getMousePosition();
+    const glm::vec2 mousePosInFramebufferSpace = mousePosition * window.framebufferSize / window.windowSize;
+    const int framebufferHeight = window.framebufferSize.y;
+    const int x = mousePosInFramebufferSpace.x;
+    const int y = framebufferHeight - mousePosInFramebufferSpace.y - 1;
+    Entity selectedEntity = INVALID_ENTITY;
+
+    glReadPixels(x, y, 1, 1, GL_RED_INTEGER, GL_UNSIGNED_INT, &selectedEntity);
+
+    // Clean up
+    glReadBuffer(GL_NONE);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+    return selectedEntity;
+}
+
 void OpenGLRenderer::render(const Scene& scene)
 {
     CREMA_PROFILE_METHOD();
 
-    const Engine& engine = Engine::get();
     const ECS& ecs = scene.getECS();
 
     const glm::vec2 framebufferSize = Engine::get().window.framebufferSize;
@@ -217,6 +308,24 @@ void OpenGLRenderer::render(const Scene& scene)
     glActiveTexture(GL_TEXTURE0);
     glUseProgram(0);
     glCheckError();
+}
+
+unsigned int OpenGLRenderer::getTextureID(const std::shared_ptr<Texture>& texture)
+{
+    CREMA_PROFILE_METHOD();
+
+    if (!texture) {
+        Console::get().error("[OpenGLRenderer::getTextureBuffer] Attempting to get texture buffer for texture not loaded to GPU");
+        return 0;
+    }
+
+    if (textures.find(texture) == textures.end()) {
+        Console::get().error("[OpenGLRenderer::getTextureBuffer] Attempting to get texture buffer for texture not loaded to GPU");
+        return 0;
+    }
+
+    std::weak_ptr<Texture> textureKey = texture;
+    return textures[textureKey].id;
 }
 
 
@@ -483,26 +592,14 @@ void OpenGLRenderer::uploadTexture(const std::shared_ptr<Texture>& texture)
         return; // Texture already uploaded, so return
     }
 
-    if (!doesFileExist(texturePath.c_str())) {
-        Console::get().error("[OpenGLRenderer::uploadTexture] Texture file does not exist: '" + texturePath + "'");
-        return;
-    }
-
-    int textureWidth = 0;
-    int textureHeight = 0;
-    int numColourChannels = 0;
-
-    stbi_set_flip_vertically_on_load(true);
-    unsigned char* data = stbi_load(texturePath.c_str(), &textureWidth, &textureHeight, &numColourChannels, 0);
-    if (!data) {
-        Console::get().error("[OpenGLRenderer::uploadTexture] Texture file could not be loaded: '" + texturePath + "'");
-        return;
-    }
-
-    glCheckError();
-
     std::weak_ptr<Texture> textureKey = texture;
     TextureBuffer& textureBuffer = textures[textureKey];
+
+    // By default, OpenGL writes to a default framebuffer
+    // provided by the windowing system (index 0). Alternatively,
+    // framebuffer objects (fbo) can be used to store content
+    // not directly visible.
+
     glGenTextures(1, &textureBuffer.id);
     glBindTexture(GL_TEXTURE_2D, textureBuffer.id);
     glCheckError();
@@ -513,18 +610,22 @@ void OpenGLRenderer::uploadTexture(const std::shared_ptr<Texture>& texture)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glCheckError();
 
-    if (numColourChannels == 4) {
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, textureWidth, textureHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-    } else if (numColourChannels == 3) {
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, textureWidth, textureHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
-    } else if (numColourChannels == 1) {
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RED, textureWidth, textureHeight, 0, GL_RED, GL_UNSIGNED_BYTE, data);
+    const unsigned int width = texture->getWidth();
+    const unsigned int height = texture->getHeight();
+    const unsigned int nColourChannels = texture->getNumberColourChannels();
+    const unsigned char* pixelBuffer = texture->getPixelBuffer();
+
+    if (nColourChannels == 4) {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixelBuffer);
+    } else if (nColourChannels == 3) {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, pixelBuffer);
+    } else if (nColourChannels == 1) {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RED, width, height, 0, GL_RED, GL_UNSIGNED_BYTE, pixelBuffer);
     } else {
-        stbi_image_free(data);
         glBindTexture(GL_TEXTURE_2D, 0);
         releaseTexture(textureBuffer);
         textures.erase(textureKey);
-        Console::get().error("[OpenGLRenderer::uploadTexture] Invalid number of colour channels (expected 1, 3, or 4, but got " + std::to_string(numColourChannels) + ")");
+        Console::get().error("[OpenGLRenderer::uploadTexture] Invalid number of colour channels (expected 1, 3, or 4, but got " + std::to_string(nColourChannels) + ")");
         return;
     }
     glCheckError();
@@ -532,8 +633,40 @@ void OpenGLRenderer::uploadTexture(const std::shared_ptr<Texture>& texture)
     Console::get().logOnDebug("[OpenGLRenderer::uploadTexture] Successfully uploaded Texture '" + texturePath + "' to GPU.");
 
     glGenerateMipmap(GL_TEXTURE_2D);
-    stbi_image_free(data);
     glBindTexture(GL_TEXTURE_2D, 0);
+    glCheckError();
+}
+
+void OpenGLRenderer::initialiseMousePickingTexture()
+{
+    CREMA_PROFILE_METHOD();
+
+    // Delete previous textures from GPU if needed
+    releaseMousePickingTexture();
+
+    const Window& window = Engine::get().window;
+    mousePickingTexture.width = window.framebufferSize.x;
+    mousePickingTexture.height = window.framebufferSize.y;
+
+    glGenFramebuffers(1, &(mousePickingTexture.fbo));
+    glBindFramebuffer(GL_FRAMEBUFFER, mousePickingTexture.fbo);
+    glGenTextures(1, &(mousePickingTexture.pickingTextureID));
+    glBindTexture(GL_TEXTURE_2D, mousePickingTexture.pickingTextureID);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_R32UI, (int)mousePickingTexture.width, (int)mousePickingTexture.height, 0, GL_RED_INTEGER, GL_UNSIGNED_INT, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, mousePickingTexture.pickingTextureID, 0);
+    glGenTextures(1, &(mousePickingTexture.depthTextureID));
+    glBindTexture(GL_TEXTURE_2D, mousePickingTexture.depthTextureID);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, (int)mousePickingTexture.width, (int)mousePickingTexture.height, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, mousePickingTexture.depthTextureID, 0);
+
+    glCheckError();
+
+    // Restore to defaults
+    glBindTexture(GL_TEXTURE_2D, 0);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
     glCheckError();
 }
 
@@ -607,6 +740,8 @@ void OpenGLRenderer::bindTexture(
     glActiveTexture(GL_TEXTURE0 + textureUnit);
     glBindTexture(GL_TEXTURE_2D, it->second.id);
     setUniformInt(programID, uniformName, (int)textureUnit);
+
+    glCheckError();
 }
 
 void OpenGLRenderer::releaseExpiredTextures()
@@ -645,6 +780,18 @@ void OpenGLRenderer::releaseExpiredShaders()
     }
 }
 
+void OpenGLRenderer::setUniformUInt(GLuint programID, const char* uniformName, unsigned int value)
+{
+    CREMA_PROFILE_METHOD();
+
+    const GLint location = glGetUniformLocation(programID, uniformName);
+    if (location >= 0) {
+        glUniform1ui(location, value);
+    }
+
+    glCheckError();
+}
+
 void OpenGLRenderer::setUniformInt(GLuint programID, const char* uniformName, int value)
 {
     CREMA_PROFILE_METHOD();
@@ -653,6 +800,8 @@ void OpenGLRenderer::setUniformInt(GLuint programID, const char* uniformName, in
     if (location >= 0) {
         glUniform1i(location, value);
     }
+
+    glCheckError();
 }
 
 void OpenGLRenderer::setUniformFloat(GLuint programID, const char* uniformName, float value)
@@ -663,6 +812,8 @@ void OpenGLRenderer::setUniformFloat(GLuint programID, const char* uniformName, 
     if (location >= 0) {
         glUniform1f(location, value);
     }
+
+    glCheckError();
 }
 
 void OpenGLRenderer::setUniformVec2(GLuint programID, const char* uniformName, const glm::vec2& value)
@@ -673,6 +824,8 @@ void OpenGLRenderer::setUniformVec2(GLuint programID, const char* uniformName, c
     if (location >= 0) {
         glUniform2fv(location, 1, glm::value_ptr(value));
     }
+
+    glCheckError();
 }
 
 void OpenGLRenderer::setUniformVec3(GLuint programID, const char* uniformName, const glm::vec3& value)
@@ -682,8 +835,9 @@ void OpenGLRenderer::setUniformVec3(GLuint programID, const char* uniformName, c
     const GLint location = glGetUniformLocation(programID, uniformName);
     if (location >= 0) {
         glUniform3fv(location, 1, glm::value_ptr(value));
-        glCheckError();
     }
+
+    glCheckError();
 }
 
 void OpenGLRenderer::setUniformVec4(GLuint programID, const char* uniformName, const glm::vec4& value)
@@ -694,6 +848,8 @@ void OpenGLRenderer::setUniformVec4(GLuint programID, const char* uniformName, c
     if (location >= 0) {
         glUniform4fv(location, 1, glm::value_ptr(value));
     }
+
+    glCheckError();
 }
 
 void OpenGLRenderer::setUniformMat3(GLuint programID, const char* uniformName, const glm::mat3& value)
@@ -704,6 +860,8 @@ void OpenGLRenderer::setUniformMat3(GLuint programID, const char* uniformName, c
     if (location >= 0) {
         glUniformMatrix3fv(location, 1, GL_FALSE, glm::value_ptr(value));
     }
+    
+    glCheckError();
 }
 
 void OpenGLRenderer::setUniformMat4(GLuint programID, const char* uniformName, const glm::mat4& value)
@@ -713,8 +871,9 @@ void OpenGLRenderer::setUniformMat4(GLuint programID, const char* uniformName, c
     const GLint location = glGetUniformLocation(programID, uniformName);
     if (location >= 0) {
         glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(value));
-        glCheckError();
     }
+
+    glCheckError();
 }
 
 
@@ -751,6 +910,8 @@ void OpenGLRenderer::releaseMesh(MeshBuffer& mesh)
         glDeleteVertexArrays(1, &mesh.vao);
         mesh.vao = 0;
     }
+
+    glCheckError();
 }
 
 void OpenGLRenderer::releaseShader(ShaderBuffer& shader)
@@ -761,6 +922,8 @@ void OpenGLRenderer::releaseShader(ShaderBuffer& shader)
         glDeleteProgram(shader.id);
         shader.id = 0;
     }
+
+    glCheckError();
 }
 
 void OpenGLRenderer::releaseTexture(TextureBuffer& texture)
@@ -771,4 +934,25 @@ void OpenGLRenderer::releaseTexture(TextureBuffer& texture)
         glDeleteTextures(1, &texture.id);
         texture.id = 0;
     }
+
+    glCheckError();
+}
+
+void OpenGLRenderer::releaseMousePickingTexture()
+{
+    CREMA_PROFILE_METHOD();
+
+    if (mousePickingTexture.fbo != 0) {
+        glDeleteFramebuffers(1, &mousePickingTexture.fbo);
+        mousePickingTexture.fbo = 0;
+    }
+    if (mousePickingTexture.pickingTextureID != 0) {
+        glDeleteTextures(1, &mousePickingTexture.pickingTextureID);
+        mousePickingTexture.pickingTextureID = 0;
+    }
+    if (mousePickingTexture.depthTextureID != 0) {
+        glDeleteTextures(1, &mousePickingTexture.depthTextureID);
+    }
+
+    glCheckError();
 }

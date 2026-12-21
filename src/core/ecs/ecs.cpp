@@ -1,26 +1,40 @@
 #include "ecs.hpp"
 
+ECS::ECS()
+{
+    entities.push_back(EntityContainer()); // By default, EntityContainer is INVALID_ENTITY
+}
+
 Entity ECS::createEntity()
 {
     if (entityCount >= MAX_ENTITIES) {
         Console::get().error("[ECS::createEntity] Cannot create more than " + std::to_string(MAX_ENTITIES) + " entities.");
     }
 
+    const unsigned int nEntities = entities.size();
     Entity entity;
 
-    if (!availableEntities.empty()) {
-        entity = availableEntities.back();
-        availableEntities.pop_back();
-
-        entities[entity] = EntityContainer{entity, {}, true};
-    } else {
-        entity = static_cast<Entity>(entities.size());
-
-        if (entities.size() >= MAX_ENTITIES) {
+    if (availableEntities.empty()) {
+        // Append a new entity
+        if (nEntities > MAX_ENTITIES) {
             Console::get().error("[ECS::createEntity] Entity slot limit reached.");
         }
+        entity = nEntities;
+    } else {
+        // Reuse an available slot
+        entity = availableEntities.back();
+        availableEntities.pop_back();
+    }
 
-        entities.push_back(EntityContainer{entity, {}, true});
+    EntityContainer entityContainer;
+    entityContainer.entity = entity;
+    entityContainer.isAlive = true;
+    entityContainer.mask = {};
+
+    if (entity >= nEntities) {
+        entities.push_back(entityContainer);
+    } else {
+        entities[entity] = entityContainer;
     }
 
     entityCount++;

@@ -8,9 +8,9 @@
 
 TEST_CASE("a material owns its textures")
 {
-    auto albedoTexture = std::make_shared<Texture>("albedo.png", TextureType::DIFFUSE);
-    auto specularTexture = std::make_shared<Texture>("specular.png", TextureType::SPECULAR);
-    auto normalTexture = std::make_shared<Texture>("normal.png", TextureType::NORMAL);
+    auto albedoTexture = std::make_shared<Texture>(TextureType::DIFFUSE);
+    auto specularTexture = std::make_shared<Texture>(TextureType::SPECULAR);
+    auto normalTexture = std::make_shared<Texture>(TextureType::NORMAL);
     std::weak_ptr<Texture> albedoTextureObserver = albedoTexture;
     std::weak_ptr<Texture> specularTextureObserver = specularTexture;
     std::weak_ptr<Texture> normalTextureObserver = normalTexture;
@@ -27,19 +27,19 @@ TEST_CASE("a material owns its textures")
 
 TEST_CASE("replacing a material texture releases the previous texture")
 {
-    auto previousTexture = std::make_shared<Texture>("previous.png", TextureType::DIFFUSE);
+    auto previousTexture = std::make_shared<Texture>(TextureType::DIFFUSE);
     std::weak_ptr<Texture> previousTextureObserver = previousTexture;
     Material material;
     material.setAlbedoTexture(std::move(previousTexture));
 
-    material.setAlbedoTexture(std::make_shared<Texture>("replacement.png", TextureType::DIFFUSE));
+    material.setAlbedoTexture(std::make_shared<Texture>(TextureType::DIFFUSE));
 
     REQUIRE(previousTextureObserver.expired());
 }
 
 TEST_CASE("a shared texture survives until its final material is destroyed")
 {
-    auto texture = std::make_shared<Texture>("shared.png", TextureType::DIFFUSE);
+    auto texture = std::make_shared<Texture>(TextureType::DIFFUSE);
     std::weak_ptr<Texture> textureObserver = texture;
     auto firstMaterial = std::make_unique<Material>();
     auto secondMaterial = std::make_unique<Material>();

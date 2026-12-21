@@ -81,12 +81,24 @@ set(IMGUI_SRC
   ${imgui_SOURCE_DIR}/imgui_widgets.cpp
   ${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp
   ${imgui_SOURCE_DIR}/backends/imgui_impl_glfw.cpp
+  ${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp
 )
 
 add_library(imgui STATIC ${IMGUI_SRC})
 target_include_directories(imgui PUBLIC ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends)
+target_include_directories(imgui PUBLIC ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/misc/cpp)
 # imgui backends require linking to glfw; use the glfw target from FetchContent
 target_link_libraries(imgui PUBLIC glfw)
+
+# ImGuizmo
+FetchContent_Declare(
+  imguizmo
+  GIT_REPOSITORY https://github.com/CedricGuillemet/ImGuizmo.git
+  GIT_TAG 1.10
+  GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(imguizmo)
+target_link_libraries(imguizmo PUBLIC imgui)
 
 # ImPlot (v0.17)
 FetchContent_Declare(
@@ -158,6 +170,7 @@ target_link_libraries(crema
     glfw
     glad
     imgui
+    imguizmo
     implot
     glm::glm
     nlohmann_json::nlohmann_json

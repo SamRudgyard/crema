@@ -1,6 +1,7 @@
 #pragma once
 
 #include "glm/glm.hpp"
+#include "core/ecs/ecs.hpp"
 
 #include <memory>
 
@@ -33,6 +34,12 @@ public:
 
     virtual void initialiseImGui() = 0;
 
+    virtual void newUIFrame() = 0;
+
+    virtual void renderUI() = 0;
+
+    virtual void shutdownUI() = 0;
+
     virtual void clearBackground(const glm::vec4& colour) = 0;
 
     virtual void clearScreenBuffer() = 0;
@@ -41,7 +48,11 @@ public:
 
     virtual void releaseExpiredResources() = 0;
 
+    virtual Entity getSelectedEntity(const Scene& scene) = 0;
+
     virtual void render(const Scene& scene) = 0;
+
+    virtual unsigned int getTextureID(const std::shared_ptr<Texture>& texture) = 0;
 
 protected:
     virtual void uploadShader(const std::shared_ptr<Shader>& shader) = 0;

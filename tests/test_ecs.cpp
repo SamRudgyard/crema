@@ -73,7 +73,7 @@ TEST_CASE("destroying an entity removes all of its components", "[ecs][entity][c
     ECS ecs;
     const Entity entity = ecs.createEntity();
     ecs.addComponent<Transform>(entity);
-    ecs.addComponent<Velocity>(entity, {7.0f});
+    ecs.addComponent<Velocity>(entity);
 
     ecs.destroyEntity(entity);
 
@@ -86,7 +86,7 @@ TEST_CASE("destroying an entity removes all of its components", "[ecs][entity][c
 TEST_CASE("entity and component limits are enforced", "[ecs][limits]")
 {
     ECS ecs;
-    for (Entity entity = 0; entity < MAX_ENTITIES; entity++) {
+    for (Entity entity = 1; entity <= MAX_ENTITIES; entity++) {
         REQUIRE(ecs.createEntity() == entity);
     }
     REQUIRE_THROWS_AS(ecs.createEntity(), std::runtime_error);
@@ -109,10 +109,10 @@ TEST_CASE("queries match living entities by component signature", "[ecs][query]"
 
     ecs.addComponent<Transform>(positionOnly);
     ecs.addComponent<Transform>(both);
-    ecs.addComponent<Velocity>(both, {20.0f});
+    ecs.addComponent<Velocity>(both);
     ecs.addComponent<Transform>(destroyed);
-    ecs.addComponent<Velocity>(destroyed, {30.0f});
-    ecs.addComponent<Velocity>(velocityOnly, {40.0f});
+    ecs.addComponent<Velocity>(destroyed);
+    ecs.addComponent<Velocity>(velocityOnly);
     ecs.destroyEntity(destroyed);
 
     REQUIRE(ecs.query<Transform>() == std::vector<Entity>{positionOnly, both});
@@ -140,7 +140,7 @@ TEST_CASE("forEach exposes entity IDs and component references", "[ecs][query]")
     secondTransform.position.x = 2.0f;
     ecs.addComponent<Transform>(second, secondTransform);
 
-    ecs.addComponent<Velocity>(ignored, {3.0f});
+    ecs.addComponent<Velocity>(ignored);
 
     std::vector<Entity> visited;
     ecs.forEach<Transform>([&](Entity entity, Transform& transform) {

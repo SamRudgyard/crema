@@ -2,8 +2,6 @@
 
 #include "core/ecs/ecs.hpp"
 
-class Engine;
-
 class Scene
 {
 public:
