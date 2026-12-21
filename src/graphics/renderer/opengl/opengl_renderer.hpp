@@ -22,6 +22,8 @@ struct TextureBuffer
 
 struct MousePickingTextureBuffer {
     GLuint fbo = 0; // Framebuffer object, as this is not directly visible
+    unsigned int width = 0;
+    unsigned int height = 0;
     GLuint pickingTextureID = 0;
     GLuint depthTextureID = 0;
 };

@@ -132,6 +132,10 @@ Entity OpenGLRenderer::getSelectedEntity(const Scene& scene)
     CREMA_PROFILE_METHOD();
 
     const Window& window = Engine::get().window;
+    if (mousePickingTexture.width != window.framebufferSize.x || mousePickingTexture.height != window.framebufferSize.y) {
+        // Change in size of the framebuffer - need to regenerate texture!
+        initialiseMousePickingTexture();
+    }
 
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, mousePickingTexture.fbo); // Inform driver that we plan to write
     const GLuint clearValue = INVALID_ENTITY;
@@ -638,18 +642,20 @@ void OpenGLRenderer::initialiseMousePickingTexture()
     CREMA_PROFILE_METHOD();
 
     const Window& window = Engine::get().window;
+    mousePickingTexture.width = window.framebufferSize.x;
+    mousePickingTexture.height = window.framebufferSize.y;
 
     glGenFramebuffers(1, &(mousePickingTexture.fbo));
     glBindFramebuffer(GL_FRAMEBUFFER, mousePickingTexture.fbo);
     glGenTextures(1, &(mousePickingTexture.pickingTextureID));
     glBindTexture(GL_TEXTURE_2D, mousePickingTexture.pickingTextureID);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_R32UI, (int)window.framebufferSize.x, (int)window.framebufferSize.y, 0, GL_RED_INTEGER, GL_UNSIGNED_INT, NULL);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_R32UI, (int)mousePickingTexture.width, (int)mousePickingTexture.height, 0, GL_RED_INTEGER, GL_UNSIGNED_INT, NULL);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, mousePickingTexture.pickingTextureID, 0);
     glGenTextures(1, &(mousePickingTexture.depthTextureID));
     glBindTexture(GL_TEXTURE_2D, mousePickingTexture.depthTextureID);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, (int)window.framebufferSize.x, (int)window.framebufferSize.y, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, (int)mousePickingTexture.width, (int)mousePickingTexture.height, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, mousePickingTexture.depthTextureID, 0);
 
     glCheckError();
