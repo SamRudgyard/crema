@@ -16,7 +16,7 @@ Entity ECS::createEntity()
 
     if (availableEntities.empty()) {
         // Append a new entity
-        if (nEntities >= MAX_ENTITIES) {
+        if (nEntities > MAX_ENTITIES) {
             Console::get().error("[ECS::createEntity] Entity slot limit reached.");
         }
         entity = nEntities;

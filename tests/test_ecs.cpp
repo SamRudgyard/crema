@@ -86,7 +86,7 @@ TEST_CASE("destroying an entity removes all of its components", "[ecs][entity][c
 TEST_CASE("entity and component limits are enforced", "[ecs][limits]")
 {
     ECS ecs;
-    for (Entity entity = 0; entity < MAX_ENTITIES; entity++) {
+    for (Entity entity = 1; entity <= MAX_ENTITIES; entity++) {
         REQUIRE(ecs.createEntity() == entity);
     }
     REQUIRE_THROWS_AS(ecs.createEntity(), std::runtime_error);
