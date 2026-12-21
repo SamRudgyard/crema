@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "imgui.h"
+#include "glm/gtc/type_ptr.hpp"
 
 #include "core/engine.hpp"
 #include "core/ecs/ecs.hpp"
@@ -73,7 +74,7 @@ void EntityInspectorWindow::displayVec3(const std::string& label, glm::vec3& val
         ImGui::SetNextItemWidth(100.0f);
         ImGui::PushID(label.c_str());
         ImGui::PushID(axes[i]);
-        ImGui::InputFloat("##value", values[i], 0.0f, 0.0f, "%.3f");
+        ImGui::DragFloat("##value", values[i], 0.1f, -100.0f, 100.0f, "%.3f");
         ImGui::PopID();
         ImGui::PopID();
     }
