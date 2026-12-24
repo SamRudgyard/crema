@@ -2,118 +2,118 @@
 
 #include "core/profiling/profile_method.hpp"
 
-InputSystem::InputSystem() = default;
-InputSystem::~InputSystem() = default;
+Input::Input() = default;
+Input::~Input() = default;
 
-void InputSystem::beginTick()
+void Input::beginTick()
 {
     CREMA_PROFILE_METHOD();
     keyboard.beginTick();
     mouse.beginTick();
 }
 
-void InputSystem::endTick()
+void Input::endTick()
 {
     CREMA_PROFILE_METHOD();
     mouse.endTick();
 }
 
-void InputSystem::setExitKey(KeyboardKey key)
+void Input::setExitKey(KeyboardKey key)
 {
     keyboard.setExitKey(key);
 }
 
-KeyboardKey InputSystem::getExitKey() const
+KeyboardKey Input::getExitKey() const
 {
     return keyboard.getExitKey();
 }
 
-void InputSystem::setKeyDown(KeyboardKey key)
+void Input::setKeyDown(KeyboardKey key)
 {
     keyboard.setKeyDown(key);
 }
 
-void InputSystem::setKeyUp(KeyboardKey key)
+void Input::setKeyUp(KeyboardKey key)
 {
     keyboard.setKeyUp(key);
 }
 
-bool InputSystem::isKeyDown(KeyboardKey key) const
+bool Input::isKeyDown(KeyboardKey key) const
 {
     return keyboard.isKeyDown(key);
 }
 
-bool InputSystem::isKeyPressed(KeyboardKey key) const
+bool Input::isKeyPressed(KeyboardKey key) const
 {
     return keyboard.isKeyPressed(key);
 }
 
-void InputSystem::setMouseButtonDown(MouseButton button)
+void Input::setMouseButtonDown(MouseButton button)
 {
     mouse.setButtonDown(button);
 }
 
-void InputSystem::setMouseButtonUp(MouseButton button)
+void Input::setMouseButtonUp(MouseButton button)
 {
     mouse.setButtonUp(button);
 }
 
-bool InputSystem::isMouseButtonDown(MouseButton button) const
+bool Input::isMouseButtonDown(MouseButton button) const
 {
     return mouse.isButtonDown(button);
 }
 
-bool InputSystem::isMouseButtonPressed(MouseButton button) const
+bool Input::isMouseButtonPressed(MouseButton button) const
 {
     return mouse.isButtonPressed(button);
 }
 
-bool InputSystem::isMouseButtonUp(MouseButton button) const
+bool Input::isMouseButtonUp(MouseButton button) const
 {
     return mouse.isButtonUp(button);
 }
 
-glm::vec2 InputSystem::getMousePosition() const
+glm::vec2 Input::getMousePosition() const
 {
     return mouse.getMousePosition();
 }
 
-void InputSystem::setMousePosition(const glm::vec2& position)
+void Input::setMousePosition(const glm::vec2& position)
 {
     mouse.setMousePosition(position);
 }
 
-glm::vec2 InputSystem::getPreviousMousePosition() const
+glm::vec2 Input::getPreviousMousePosition() const
 {
     return mouse.getPreviousMousePosition();
 }
 
-void InputSystem::setMouseScrollOffset(const glm::vec2& offset)
+void Input::setMouseScrollOffset(const glm::vec2& offset)
 {
     mouse.setScrollOffset(offset);
 }
 
-glm::vec2 InputSystem::getMouseScrollOffset() const
+glm::vec2 Input::getMouseScrollOffset() const
 {
     return mouse.getScrollOffset();
 }
 
-bool InputSystem::isMouseInsideWindow() const
+bool Input::isMouseInsideWindow() const
 {
     return mouse.getIsInsideWindow();
 }
 
-void InputSystem::setMouseInsideWindow(bool inside)
+void Input::setMouseInsideWindow(bool inside)
 {
     mouse.setIsInsideWindow(inside);
 }
 
-void InputSystem::setMouseVisibility(bool visible)
+void Input::setMouseVisibility(bool visible)
 {
     mouse.setMouseVisibility(visible);
 }
 
-bool InputSystem::getMouseVisibility() const
+bool Input::getMouseVisibility() const
 {
     return mouse.getMouseVisibility();
 }

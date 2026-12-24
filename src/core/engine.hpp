@@ -27,7 +27,7 @@ public:
 
     Window window;
     Time time;
-    InputSystem inputSystem;
+    Input input;
     Profiler profiler;
 
     Entity selectedEntity = INVALID_ENTITY;

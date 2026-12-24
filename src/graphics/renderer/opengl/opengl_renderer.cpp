@@ -187,7 +187,7 @@ Entity OpenGLRenderer::getSelectedEntity(const Scene& scene)
     glBindFramebuffer(GL_READ_FRAMEBUFFER, mousePickingTexture.fbo); // Inform driver that we plan to read
     glReadBuffer(GL_COLOR_ATTACHMENT0);
 
-    const glm::vec2 mousePosition = Engine::get().inputSystem.getMousePosition();
+    const glm::vec2 mousePosition = Engine::get().input.getMousePosition();
     const glm::vec2 mousePosInFramebufferSpace = mousePosition * window.framebufferSize / window.windowSize;
     const int framebufferHeight = window.framebufferSize.y;
     const int x = mousePosInFramebufferSpace.x;

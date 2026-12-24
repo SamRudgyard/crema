@@ -126,7 +126,7 @@ void Crema::beginTick()
     renderer->clearBackground(glm::vec4(0.f, 0.f, 0.f, 1.f));
     renderer->setViewport(0, 0, (int)engine.window.framebufferSize.x, (int)engine.window.framebufferSize.y);
 
-    engine.inputSystem.beginTick();
+    engine.input.beginTick();
     platform->pollEvents();
 }
 
@@ -145,7 +145,7 @@ void Crema::endTick()
     renderer->releaseExpiredResources(); // Release from GPU
 
     engine.window.shouldClose = platform->shouldClose();
-    engine.inputSystem.endTick();
+    engine.input.endTick();
 
     Time& time = engine.time;
 
@@ -169,7 +169,7 @@ void Crema::endTick()
     ui->newFrame();
 
     // Mouse picking
-    if (engine.inputSystem.isMouseButtonPressed(MouseButton::BUTTON_LEFT) && !ui->isMouseOverUI()) {
+    if (engine.input.isMouseButtonPressed(MouseButton::BUTTON_LEFT) && !ui->isMouseOverUI()) {
         engine.selectedEntity = renderer->getSelectedEntity(currentScene);
         if (engine.selectedEntity != INVALID_ENTITY) {
             console.log("[Crema] Selected entity " + std::to_string(engine.selectedEntity));

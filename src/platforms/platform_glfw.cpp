@@ -177,7 +177,7 @@ void PlatformGLFW::pollEvents()
 {
     CREMA_PROFILE_METHOD();
 
-    const InputSystem& input = Engine::get().inputSystem;
+    const Input& input = Engine::get().input;
     glfwSetInputMode(handle, GLFW_CURSOR, input.getMouseVisibility() ? GLFW_CURSOR_NORMAL : GLFW_CURSOR_HIDDEN);
 
     glfwPollEvents();
@@ -301,7 +301,7 @@ void PlatformGLFW::onKeyInput(GLFWwindow* window, int key, int scancode, int act
 
     const KeyboardKey keyEnum = (KeyboardKey)key;
 
-    InputSystem& input = Engine::get().inputSystem;
+    Input& input = Engine::get().input;
 
     if (action == GLFW_RELEASE) {
         input.setKeyUp(keyEnum);
@@ -326,7 +326,7 @@ void PlatformGLFW::onCharInput(GLFWwindow* window, unsigned int codepoint)
 
 void PlatformGLFW::onMouseButtonInput(GLFWwindow* window, int button, int action, int mods)
 {
-    InputSystem& input = Engine::get().inputSystem;
+    Input& input = Engine::get().input;
     const MouseButton buttonEnum = (MouseButton)button;
 
     if (action == GLFW_PRESS) {
@@ -338,19 +338,19 @@ void PlatformGLFW::onMouseButtonInput(GLFWwindow* window, int button, int action
 
 void PlatformGLFW::onMouseMoved(GLFWwindow* window, double xpos, double ypos)
 {
-    InputSystem& input = Engine::get().inputSystem;
+    Input& input = Engine::get().input;
     input.setMousePosition(glm::vec2((float)xpos, (float)ypos));
 }
 
 void PlatformGLFW::onMouseScrolled(GLFWwindow* window, double xoffset, double yoffset)
 {
-    InputSystem& input = Engine::get().inputSystem;
+    Input& input = Engine::get().input;
     input.setMouseScrollOffset(glm::vec2((float)xoffset, (float)yoffset));
 }
 
 void PlatformGLFW::onMouseEnterOrExitWindow(GLFWwindow* window, int entered)
 {
-    InputSystem& input = Engine::get().inputSystem;
+    Input& input = Engine::get().input;
     input.setMouseInsideWindow(entered == GLFW_TRUE);
 }
 

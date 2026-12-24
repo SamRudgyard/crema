@@ -80,7 +80,7 @@ public:
     void onUpdate() override
     {
         Engine& engine = Engine::get();
-        InputSystem& input = engine.inputSystem;
+        Input& input = engine.input;
         const float deltaTime = static_cast<float>(engine.time.deltaTime);
 
         Transform& icosphereTransform = getECS().getComponent<Transform>(icosphereEntity);
