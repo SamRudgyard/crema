@@ -267,26 +267,7 @@ void OpenGLRenderer::render(const Scene& scene)
             setUniformVec3(shaderProgramID, "lightColour", glm::vec3(1.0f, 1.0f, 1.0f));
             setUniformVec3(shaderProgramID, "ambientColour", glm::vec3(0.2f, 0.2f, 0.2f));
 
-            for (const ShaderUniform& uniform : material->getUniforms()) {
-                const char* uniformName = uniform.name.c_str();
-                if (const int* intUniform = std::get_if<int>(&uniform.value)) {
-                    setUniformInt(shaderProgramID, uniformName, *intUniform);
-                } else if (const float* floatUniform = std::get_if<float>(&uniform.value)) {
-                    setUniformFloat(shaderProgramID, uniformName, *floatUniform);
-                } else if (const glm::vec2* vec2Uniform = std::get_if<glm::vec2>(&uniform.value)) {
-                    setUniformVec2(shaderProgramID, uniformName, *vec2Uniform); 
-                } else if (const glm::vec3* vec3Uniform = std::get_if<glm::vec3>(&uniform.value)) {
-                    setUniformVec3(shaderProgramID, uniformName, *vec3Uniform);
-                } else if (const glm::vec4* vec4Uniform = std::get_if<glm::vec4>(&uniform.value)) {
-                    setUniformVec4(shaderProgramID, uniformName, *vec4Uniform);
-                } else if (const Colour* colourUniform = std::get_if<Colour>(&uniform.value)) {
-                    setUniformVec4(shaderProgramID, uniformName, colourUniform->toVec4());
-                } else if (const glm::mat4* mat4Uniform = std::get_if<glm::mat4>(&uniform.value)) {
-                    setUniformMat4(shaderProgramID, uniformName, *mat4Uniform);
-                } else {
-                    Console::get().error("[OpenGLRenderer::render] Unsupported uniform type for uniform '" + uniform.name + "'");
-                }
-            }
+            setUniformVec4(shaderProgramID, "albedo", material->getAlbedo().toVec4());
 
             const glm::mat4 model = transform.toMatrix() * localTransform;
             setUniformMat4(shaderProgramID, "model", model);

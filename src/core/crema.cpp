@@ -23,8 +23,10 @@ void Crema::initialiseApplication()
     platform->initialiseGraphics(*renderer);
     console.log("[Crema] Graphics renderer initialised.");
 
+#ifdef CREMA_EDITOR
     ui = std::make_unique<UserInterface>(platform.get(), renderer.get(), gfxApi, &runtime.time, &runtime.window);
-    console.log("[Crema] ImGui initialised.");
+    console.log("[Crema] UI initialised.");
+#endif
 
     runtime.time.previousTime = platform->getTime();
     runtime.time.currentTime = runtime.time.previousTime;
@@ -87,7 +89,9 @@ void Crema::loadScene(std::unique_ptr<Scene> newScene)
         sceneManager->unloadScene();
     }
     renderer->releaseExpiredResources();
+#ifdef CREMA_EDITOR
     ui->getEntityInspectorWindow().clearSelectedEntity();
+#endif
     sceneManager->loadScene(std::move(newScene));
 }
 
@@ -150,19 +154,30 @@ void Crema::endTick()
     time.previousTime = time.currentTime;
     time.frameCount++;
 
+#ifdef CREMA_EDITOR
     ui->newFrame();
+#endif
 
-    // Mouse picking
-    if (runtime.input.isMouseButtonPressed(MouseButton::BUTTON_LEFT) && !ui->isMouseOverUI()) {
+    bool findSelectedEntity = runtime.input.isMouseButtonPressed(MouseButton::BUTTON_LEFT);
+
+#ifdef CREMA_EDITOR
+    findSelectedEntity &= !ui->isMouseOverUI();
+#endif
+
+    if (findSelectedEntity) {
         Entity selectedEntity = renderer->getSelectedEntity(currentScene);
+#ifdef CREMA_EDITOR
         ui->getEntityInspectorWindow().setSelectedEntity(selectedEntity);
+#endif
     }
 
     // Rendering
     renderer->render(currentScene);
 
+#ifdef CREMA_EDITOR
     ui->update(currentScene);
     ui->render();
+#endif
 
     platform->swapBuffers();
 }

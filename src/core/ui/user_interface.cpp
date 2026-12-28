@@ -31,8 +31,6 @@ UserInterface::UserInterface(Platform* platform, Renderer* renderer, GraphicsAPI
 
     this->platform->initialiseImGui(gfxApi);
     this->renderer->initialiseImGui();
-
-    Material::registerProperties();
 }
 
 UserInterface::~UserInterface()

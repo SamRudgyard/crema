@@ -67,7 +67,9 @@ private:
 
     std::unique_ptr<Platform> platform;
     std::unique_ptr<Renderer> renderer;
+#ifdef CREMA_EDITOR
     std::unique_ptr<UserInterface> ui;
+#endif
     
     bool close = false;
 
