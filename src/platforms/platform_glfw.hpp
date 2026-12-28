@@ -5,7 +5,7 @@
 struct GLFWmonitor;
 struct GLFWwindow;
 
-class Window;
+struct Window;
 class Input;
 
 class PlatformGLFW : public Platform

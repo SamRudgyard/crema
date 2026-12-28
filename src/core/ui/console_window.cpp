@@ -1,7 +1,6 @@
 #include "console_window.hpp"
 
 #include "imgui.h"
-#include "core/engine.hpp"
 #include "core/window.hpp"
 #include "utils.hpp"
 

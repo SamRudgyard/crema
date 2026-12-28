@@ -2,7 +2,6 @@
 
 #include "core/console/console.hpp"
 #include "core/profiling/profile_method.hpp"
-#include "input/input_system.hpp"
 
 void Scene::init()
 {

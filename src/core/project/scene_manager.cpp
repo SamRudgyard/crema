@@ -1,15 +1,9 @@
 #include "core/project/scene_manager.hpp"
 
-#include <algorithm>
 #include <utility>
-#include <vector>
 
 #include "core/console/console.hpp"
-#include "core/engine.hpp"
-#include "core/ecs/components.hpp"
 #include "core/profiling/profile_method.hpp"
-#include "graphics/renderer/renderer.hpp"
-#include "input/input_system.hpp"
 
 void SceneManager::loadScene(std::unique_ptr<Scene> scene)
 {

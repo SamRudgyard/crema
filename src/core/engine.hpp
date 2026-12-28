@@ -5,8 +5,6 @@
 #include "core/window.hpp"
 #include "input/input_system.hpp"
 
-class AssetDefaults;
-
 class Engine
 {
 public:

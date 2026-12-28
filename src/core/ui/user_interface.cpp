@@ -8,6 +8,7 @@
 #include "graphics/material/material.hpp"
 #include "graphics/renderer/renderer.hpp"
 #include "platforms/platform.hpp"
+#include "core/project/scene.hpp"
 
 UserInterface::UserInterface(Platform* platform, Renderer* renderer, GraphicsAPI gfxApi, Time* time, Window* window)
     : platform(platform), renderer(renderer)

@@ -10,7 +10,7 @@
 
 enum class AttributeType;
 
-class Window;
+struct Window;
 class Input;
 
 struct ShaderBuffer

@@ -4,7 +4,7 @@
 #include "assets/assets.hpp"
 #include "core/crema.hpp"
 #include "core/ecs/components.hpp"
-#include "core/engine.hpp"
+#include "input/input_system.hpp"
 #include "core/window.hpp"
 #include "core/project/scene.hpp"
 #include "graphics/geometry/geometry_3d.hpp"

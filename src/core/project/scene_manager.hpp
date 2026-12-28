@@ -4,8 +4,6 @@
 
 #include "core/project/scene.hpp"
 
-class Engine;
-class Renderer;
 class Input;
 
 class SceneManager

@@ -2,7 +2,6 @@
 
 #include <cstring>
 #include <map>
-#include <utility>
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>

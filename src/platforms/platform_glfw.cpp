@@ -1,7 +1,6 @@
 #include "platform_glfw.hpp"
 
 #include <algorithm>
-#include <map>
 #include <stdexcept>
 #include <string>
 

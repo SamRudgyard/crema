@@ -11,7 +11,6 @@
 #include "graphics/renderer/renderer.hpp"
 
 enum class PlatformType;
-class GLTFImporter;
 
 class Crema
 {

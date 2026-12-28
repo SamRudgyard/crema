@@ -11,6 +11,7 @@
 class Platform;
 class Renderer;
 enum class GraphicsAPI;
+class Scene;
 struct Time;
 struct Window;
 

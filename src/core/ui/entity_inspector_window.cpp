@@ -10,7 +10,6 @@
 #include "ImGuizmo.h"
 #include "glm/gtc/type_ptr.hpp"
 
-#include "core/engine.hpp"
 #include "core/ecs/ecs.hpp"
 #include "core/ecs/components.hpp"
 #include "graphics/model_primitive/model_primitive.hpp"
