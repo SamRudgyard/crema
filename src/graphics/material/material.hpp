@@ -11,17 +11,6 @@ public:
     Material() = default;
 
     /**
-     * Registers the properties of the Material class, allowing them to be edited in the UI.
-     */
-    static void registerProperties();
-
-    /**
-     * Gets the shader uniforms associated with this material.
-     * @returns Vector of shader uniforms.
-     */
-    std::vector<ShaderUniform> getUniforms();
-
-    /**
      * Sets the albedo colour for this material.
      * @param colour Albedo colour to set.
      */
