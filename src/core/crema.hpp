@@ -30,8 +30,6 @@ public:
 
     ~Crema();
 
-    void initialiseApplication();
-
     /**
      * Runs the Crema application. Initialises a scene,
      * and updates the scene each frame.
@@ -73,6 +71,8 @@ private:
     std::unique_ptr<Renderer> renderer;
     bool close = false;
 
+
+    void initialiseApplication();
     void initialiseWindow(PlatformType platformType);
     void initialiseRenderer(GraphicsAPI gfxApi);
 
