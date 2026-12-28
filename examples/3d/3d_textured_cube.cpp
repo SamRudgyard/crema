@@ -1,13 +1,15 @@
 #include <cmath>
 #include <memory>
+#include <string>
 
 #include "core/crema.hpp"
 #include "core/ecs/components.hpp"
-#include "core/engine.hpp"
 #include "core/project/scene.hpp"
 #include "graphics/geometry/geometry_3d.hpp"
 #include "graphics/material/material.hpp"
 #include "graphics/model_primitive/model_primitive.hpp"
+#include "graphics/texture/texture.hpp"
+#include "input/input_system.hpp"
 #include "maths/unit_conversions.hpp"
 
 class TexturedCubeScene : public Scene
@@ -15,7 +17,6 @@ class TexturedCubeScene : public Scene
 public:
     void onInit() override
     {
-        ECS& ecs = getECS();
         Geometry3D* geometry = Geometry3D::get();
 
         cameraEntity = ecs.createEntity();
@@ -42,9 +43,9 @@ public:
 
     void onUpdate(Input* input, const float deltaTime) override
     {
-        Transform& cameraTransform = getECS().getComponent<Transform>(cameraEntity);
+        Transform& cameraTransform = ecs.getComponent<Transform>(cameraEntity);
 
-        Transform& cubeTransform = getECS().getComponent<Transform>(cubeEntity);
+        Transform& cubeTransform = ecs.getComponent<Transform>(cubeEntity);
         cubeTransform.rotation.y += glm::radians(360.0f) * deltaTime / timePeriod;
 
         const float pitch = cameraTransform.rotation.x;
