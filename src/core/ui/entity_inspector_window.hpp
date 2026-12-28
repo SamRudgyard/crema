@@ -24,6 +24,8 @@ public:
 
     void setSelectedEntity(Entity entity) { selectedEntity = entity; }
 
+    void clearSelectedEntity() { selectedEntity = INVALID_ENTITY; }
+
     void update(ECS& ecs);
 
 private:

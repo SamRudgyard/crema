@@ -379,6 +379,10 @@ void EntityInspectorWindow::update(ECS& ecs)
         return;
     }
 
+    if (!ecs.isAlive(selectedEntity)) {
+        selectedEntity = INVALID_ENTITY;
+    }
+
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
     const ImVec2 viewportTopLeft = viewport ? viewport->WorkPos : ImVec2(0.0f, 0.0f);
     const ImVec2 viewportSize = viewport ? viewport->WorkSize : ImVec2(1.0f, 1.0f);
@@ -391,7 +395,7 @@ void EntityInspectorWindow::update(ECS& ecs)
         return;
     }
 
-    if (selectedEntity == INVALID_ENTITY || !ecs.isAlive(selectedEntity)) {
+    if (selectedEntity == INVALID_ENTITY) {
         ImGui::TextUnformatted("No entity selected");
         ImGui::End();
         return;
