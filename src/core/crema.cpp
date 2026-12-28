@@ -65,6 +65,11 @@ void Crema::initialiseRenderer(GraphicsAPI gfxApi)
 Crema::~Crema()
 {
     console.log("[Crema] Shutting down...");
+
+    SceneManager* sceneManager = runtime.getSceneManager();
+    if (sceneManager->hasScene()) {
+        sceneManager->unloadScene();
+    }
 }
 
 void Crema::loadScene(std::unique_ptr<Scene> newScene)
