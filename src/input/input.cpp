@@ -1,4 +1,4 @@
-#include "input_system.hpp"
+#include "input.hpp"
 
 #include "core/profiling/profile_method.hpp"
 

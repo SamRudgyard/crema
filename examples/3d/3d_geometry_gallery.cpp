@@ -7,7 +7,7 @@
 #include "graphics/geometry/geometry_3d.hpp"
 #include "graphics/material/material.hpp"
 #include "graphics/model_primitive/model_primitive.hpp"
-#include "input/input_system.hpp"
+#include "input/input.hpp"
 #include "maths/unit_conversions.hpp"
 
 class GeometryGalleryScene : public Scene

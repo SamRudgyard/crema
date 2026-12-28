@@ -1,7 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/catch_approx.hpp>
 
-#include "input/input_system.hpp"
+#include "input/input.hpp"
 
 TEST_CASE("input system forwards keyboard state", "[input][system]") {
   Input input;

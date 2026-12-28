@@ -7,7 +7,7 @@
 #include "core/console/console.hpp"
 #include "core/profiling/profile_method.hpp"
 #include "core/window.hpp"
-#include "input/input_system.hpp"
+#include "input/input.hpp"
 #include "GLFW/glfw3.h"
 #include "imgui_impl_glfw.h"
 

@@ -10,7 +10,7 @@
 #include "graphics/material/material.hpp"
 #include "graphics/model_primitive/model_primitive.hpp"
 #include "graphics/shader/shader.hpp"
-#include "input/input_system.hpp"
+#include "input/input.hpp"
 #include "utils.hpp"
 
 class ExampleScene : public Scene {

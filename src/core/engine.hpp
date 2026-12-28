@@ -3,7 +3,7 @@
 #include "core/project/scene_manager.hpp"
 #include "core/time.hpp"
 #include "core/window.hpp"
-#include "input/input_system.hpp"
+#include "input/input.hpp"
 
 class Engine
 {

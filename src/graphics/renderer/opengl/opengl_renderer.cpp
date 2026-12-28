@@ -13,7 +13,7 @@
 #include "core/ecs/components.hpp"
 #include "core/project/scene.hpp"
 #include "core/profiling/profile_method.hpp"
-#include "input/input_system.hpp"
+#include "input/input.hpp"
 #include "graphics/colour.hpp"
 #include "graphics/material/material.hpp"
 #include "graphics/mesh/mesh.hpp"

@@ -9,7 +9,7 @@
 #include "graphics/material/material.hpp"
 #include "graphics/model_primitive/model_primitive.hpp"
 #include "graphics/texture/texture.hpp"
-#include "input/input_system.hpp"
+#include "input/input.hpp"
 #include "maths/unit_conversions.hpp"
 
 class TexturedCubeScene : public Scene
