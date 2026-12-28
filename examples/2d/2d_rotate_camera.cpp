@@ -8,7 +8,6 @@
 #include "graphics/colour.hpp"
 #include "graphics/geometry/geometry_2d.hpp"
 #include "graphics/material/material.hpp"
-#include "graphics/models/model.hpp"
 #include "graphics/shader/shader.hpp"
 #include "utils.hpp"
 
@@ -17,11 +16,10 @@ public:
     void onInit() override
     {
         Engine& engine = Engine::get();
-        ECS& ecs = getECS();
         const std::string shadersDirectory = SHADERS_DIR;
-        VertexShaderAssetManager* vertexShaderManager = engine.getVertexShaderAssetManager();
-        FragmentShaderAssetManager* fragmentShaderManager = engine.getFragmentShaderAssetManager();
-        ShaderAssetManager* shaderManager = engine.getShaderAssetManager();
+        VertexShaderAssetManager* vertexShaderManager = assets.getVertexShaderAssetManager();
+        FragmentShaderAssetManager* fragmentShaderManager = assets.getFragmentShaderAssetManager();
+        ShaderAssetManager* shaderManager = assets.getShaderAssetManager();
 
         Camera camera;
         camera.projectionType = Camera::ProjectionType::ORTHOGRAPHIC;
@@ -48,12 +46,12 @@ public:
         createQuad({0.0f, -1.15f, 0.0f}, Colour(170, 120, 230));
     }
 
-    void onUpdate() override
+    void onUpdate(const float deltaTime) override
     {
         Engine& engine = Engine::get();
         InputSystem& input = engine.inputSystem;
         Transform& cameraTransform = getECS().getComponent<Transform>(cameraEntity);
-        const float rotation = glm::radians(90.0f) * static_cast<float>(engine.time.deltaTime);
+        const float rotation = glm::radians(90.0f) * deltaTime;
 
         if (input.isKeyDown(KeyboardKey::KEY_A)) {
             cameraTransform.rotation.z += rotation;

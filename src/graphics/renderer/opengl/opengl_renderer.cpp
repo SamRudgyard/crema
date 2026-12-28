@@ -8,11 +8,12 @@
 #include "glm/gtc/type_ptr.hpp"
 #include "imgui_impl_opengl3.h"
 
-
+#include "core/window.hpp"
 #include "core/console/console.hpp"
 #include "core/ecs/components.hpp"
 #include "core/project/scene.hpp"
 #include "core/profiling/profile_method.hpp"
+#include "input/input_system.hpp"
 #include "graphics/colour.hpp"
 #include "graphics/material/material.hpp"
 #include "graphics/mesh/mesh.hpp"
@@ -131,8 +132,7 @@ Entity OpenGLRenderer::getSelectedEntity(const Scene& scene)
 {
     CREMA_PROFILE_METHOD();
 
-    const Window& window = Engine::get().window;
-    if (mousePickingTexture.width != window.framebufferSize.x || mousePickingTexture.height != window.framebufferSize.y) {
+    if (mousePickingTexture.width != window->framebufferSize.x || mousePickingTexture.height != window->framebufferSize.y) {
         // Change in size of the framebuffer - need to regenerate texture!
         initialiseMousePickingTexture();
     }
@@ -154,7 +154,7 @@ Entity OpenGLRenderer::getSelectedEntity(const Scene& scene)
     const ShaderBuffer pickingShaderBuffer = shaders.at(pickingShader);
     glUseProgram(pickingShaderBuffer.id);
 
-    const float framebufferAspectRatio = window.framebufferSize.x / std::max(window.framebufferSize.y, 1.0f);
+    const float framebufferAspectRatio = window->framebufferSize.x / std::max(window->framebufferSize.y, 1.0f);
     const ECS& ecs = scene.getECS();
     ecs.forEach<Camera, Transform>([&](const Entity&, const Camera& camera, const Transform& transform) {
         setUniformMat4(pickingShaderBuffer.id, "cameraMatrix", camera.getCameraMatrix(transform, framebufferAspectRatio));
@@ -187,9 +187,9 @@ Entity OpenGLRenderer::getSelectedEntity(const Scene& scene)
     glBindFramebuffer(GL_READ_FRAMEBUFFER, mousePickingTexture.fbo); // Inform driver that we plan to read
     glReadBuffer(GL_COLOR_ATTACHMENT0);
 
-    const glm::vec2 mousePosition = Engine::get().input.getMousePosition();
-    const glm::vec2 mousePosInFramebufferSpace = mousePosition * window.framebufferSize / window.windowSize;
-    const int framebufferHeight = window.framebufferSize.y;
+    const glm::vec2 mousePosition = input->getMousePosition();
+    const glm::vec2 mousePosInFramebufferSpace = mousePosition * window->framebufferSize / window->windowSize;
+    const int framebufferHeight = window->framebufferSize.y;
     const int x = mousePosInFramebufferSpace.x;
     const int y = framebufferHeight - mousePosInFramebufferSpace.y - 1;
     Entity selectedEntity = INVALID_ENTITY;
@@ -209,7 +209,7 @@ void OpenGLRenderer::render(const Scene& scene)
 
     const ECS& ecs = scene.getECS();
 
-    const glm::vec2 framebufferSize = Engine::get().window.framebufferSize;
+    const glm::vec2 framebufferSize = window->framebufferSize;
     const float framebufferAspectRatio = framebufferSize.x / std::max(framebufferSize.y, 1.0f);
 
     ecs.forEach<Model, Transform>([&](const Entity& entity, const Model& model, const Transform& transform) {
@@ -644,9 +644,8 @@ void OpenGLRenderer::initialiseMousePickingTexture()
     // Delete previous textures from GPU if needed
     releaseMousePickingTexture();
 
-    const Window& window = Engine::get().window;
-    mousePickingTexture.width = window.framebufferSize.x;
-    mousePickingTexture.height = window.framebufferSize.y;
+    mousePickingTexture.width = window->framebufferSize.x;
+    mousePickingTexture.height = window->framebufferSize.y;
 
     glGenFramebuffers(1, &(mousePickingTexture.fbo));
     glBindFramebuffer(GL_FRAMEBUFFER, mousePickingTexture.fbo);

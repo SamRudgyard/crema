@@ -9,20 +9,10 @@
 #include <glm/gtc/type_ptr.hpp>
 
 #include "core/console/console.hpp"
-#include "core/project/asset_manager.hpp"
 #include "graphics/material/material.hpp"
 #include "graphics/texture/texture.hpp"
+#include "assets/assets.hpp"
 #include "utils.hpp"
-
-GLTFImporter::GLTFImporter(
-    MeshAssetManager& meshManager,
-    MaterialAssetManager& materialManager,
-    TextureAssetManager& textureManager
-) : meshManager(meshManager),
-    materialManager(materialManager),
-    textureManager(textureManager)
-{
-}
 
 std::vector<ModelPrimitive> GLTFImporter::import(const std::string& name, const std::string& filePath)
 {
@@ -272,7 +262,7 @@ std::shared_ptr<Mesh> GLTFImporter::loadMesh(unsigned int meshIndex, const glm::
     }
 
     Mesh mesh(positions, normals, textureUVs, tangents, indices);
-    std::shared_ptr<Mesh> meshAsset = meshManager.add("Mesh_" + std::to_string(meshIndex), mesh);
+    std::shared_ptr<Mesh> meshAsset = assets->getMeshAssetManager().add("Mesh_" + std::to_string(meshIndex), mesh);
 
     currentPrimitives.emplace_back(meshAsset, material, initialTransform);
 
@@ -307,8 +297,8 @@ std::shared_ptr<Material> GLTFImporter::loadMaterial(int materialIndex)
             return;
         }
 
-        std::shared_ptr<Texture> texture = textureManager.add(uri, Texture(uri, type));
-        textureManager.setSourcePath(texture, uri);
+        std::shared_ptr<Texture> texture = assets->getTextureAssetManager().add(uri, Texture(uri, type));
+        assets->getTextureAssetManager().setSourcePath(texture, uri);
         switch (type) {
             case TextureType::DIFFUSE:
                 material.setAlbedoTexture(texture);
@@ -329,7 +319,7 @@ std::shared_ptr<Material> GLTFImporter::loadMaterial(int materialIndex)
     }
     addTextureIfPresent(materialJson, "normalTexture", TextureType::NORMAL);
 
-    return materialManager.add("Material_" + std::to_string(materialIndex), material);
+    return assets->getMaterialAssetManager().add("Material_" + std::to_string(materialIndex), material);
 }
 
 std::vector<glm::vec2> GLTFImporter::toVec2(const std::vector<float> floatVec)

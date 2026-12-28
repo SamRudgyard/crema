@@ -11,11 +11,9 @@ void ConsoleWindow::update()
         return;
     }
 
-    Window& window = Engine::get().window;
-
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
     const ImVec2 workPos = viewport ? viewport->WorkPos : ImVec2(0.0f, 0.0f);
-    const ImVec2 workSize = viewport ? viewport->WorkSize : ImVec2(window.windowSize.x, window.windowSize.y);
+    const ImVec2 workSize = viewport ? viewport->WorkSize : ImVec2(window->windowSize.x, window->windowSize.y);
     const float consoleWidth = 0.2f * workSize.x;
     const float consoleHeight = 0.3f * workSize.y;
 

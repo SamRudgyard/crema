@@ -5,7 +5,6 @@
 #include "core/console/console.hpp"
 #include "core/engine.hpp"
 #include "core/ui/user_interface.hpp"
-#include "core/project/asset_manager.hpp"
 #include "core/project/scene.hpp"
 #include "core/project/scene_manager.hpp"
 #include "platforms/platform.hpp"
@@ -21,17 +20,17 @@ public:
     /**
      * Initialise a Crema application, using default window configuration.
      */
-    Crema() { initialiseEngine(); };
+    Crema() { initialiseApplication(); };
 
     /**
      * Initialise a Crema application with the given window configuration.
      * @param window Window configuration settings.
      */
-    Crema(Window& window) { engine.window = window; initialiseEngine(); };
+    Crema(Window& window) { runtime.window = window; initialiseApplication(); };
 
     ~Crema();
 
-    void initialiseEngine();
+    void initialiseApplication();
 
     /**
      * Runs the Crema application. Initialises a scene,
@@ -49,7 +48,7 @@ public:
             return;
         }
 
-        engine.time.targetFrameTime = 1.0 / (double)fps;
+        runtime.time.targetFrameTime = 1.0 / (double)fps;
     }
 
     /**
@@ -65,11 +64,13 @@ public:
     void loadScene(std::unique_ptr<Scene> newScene);
 
 private:
+    Engine runtime;
+
     Console& console = Console::get();
-    Engine& engine = Engine::get();
+
     std::unique_ptr<UserInterface> ui;
-    std::shared_ptr<Platform> platform;
-    std::shared_ptr<Renderer> renderer;
+    std::unique_ptr<Platform> platform;
+    std::unique_ptr<Renderer> renderer;
     bool close = false;
 
     void initialiseWindow(PlatformType platformType);

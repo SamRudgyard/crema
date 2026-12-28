@@ -10,6 +10,9 @@
 
 enum class AttributeType;
 
+class Window;
+class Input;
+
 struct ShaderBuffer
 {
     GLuint id = 0;
@@ -41,7 +44,7 @@ struct MeshBuffer
 class OpenGLRenderer : public Renderer
 {
 public:
-    OpenGLRenderer() = default;
+    OpenGLRenderer(Window* window, Input* input) : window(window), input(input) {}
     ~OpenGLRenderer() override;
 
     /**
@@ -142,6 +145,9 @@ protected:
     void initialiseMousePickingTexture();
 
 private:
+    Window* window;
+    Input* input;
+
     std::map<std::weak_ptr<Shader>, ShaderBuffer, std::owner_less<>> shaders;
     std::map<std::weak_ptr<Mesh>, MeshBuffer, std::owner_less<>> meshes;
     std::map<std::weak_ptr<Texture>, TextureBuffer, std::owner_less<>> textures;

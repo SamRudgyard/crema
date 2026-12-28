@@ -1,13 +1,13 @@
 #pragma once
 
-#include "ui_window.hpp"
-
 #include <memory>
 #include <vector>
 
 #include "glm/glm.hpp"
 #include "imgui.h"
 #include "ImGuizmo.h"
+#include "core/ecs/components.hpp"
+#include "core/ecs/ecs.hpp"
 
 class Material;
 class Mesh;
@@ -15,19 +15,27 @@ class ModelPrimitive;
 class Renderer;
 class Texture;
 struct Colour;
+struct Window;
 
-class EntityInspectorWindow : public UIWindow
+class EntityInspectorWindow
 {
 public:
-    void update() override;
-    void setRenderer(const std::shared_ptr<Renderer>& renderer) { this->renderer = renderer; }
+    EntityInspectorWindow(Renderer* renderer, Window* window) : renderer(renderer), window(window) {}
+
+    void setSelectedEntity(Entity entity) { selectedEntity = entity; }
+
+    void update(ECS& ecs);
 
 private:
     bool isOpen = true;
+    Entity selectedEntity = INVALID_ENTITY;
     ImGuizmo::OPERATION transformGizmoOperation = ImGuizmo::TRANSLATE;
-    std::shared_ptr<Renderer> renderer;
+    Renderer* renderer;
+    Window* window;
 
     bool beginComponent(const std::string& componentName);
+
+    void displayTransformGizmo(Transform& transform, const ECS& ecs, ImGuizmo::OPERATION operation);
 
     void displayAttribute(const std::string& attribute);
 

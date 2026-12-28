@@ -2,9 +2,6 @@
 
 #include "core/profiling/profile_method.hpp"
 
-Input::Input() = default;
-Input::~Input() = default;
-
 void Input::beginTick()
 {
     CREMA_PROFILE_METHOD();

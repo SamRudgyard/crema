@@ -7,7 +7,8 @@
 
 #include "core/console/console.hpp"
 #include "core/profiling/profile_method.hpp"
-#include "core/engine.hpp"
+#include "core/window.hpp"
+#include "input/input_system.hpp"
 #include "GLFW/glfw3.h"
 #include "imgui_impl_glfw.h"
 
@@ -37,19 +38,18 @@ void PlatformGLFW::initialiseWindow()
     glfwDefaultWindowHints();
     glfwWindowHint(GLFW_AUTO_ICONIFY, GLFW_FALSE); // Don't minimise window when losing focus
 
-    Window& window = Engine::get().window;
-    glfwWindowHint(GLFW_VISIBLE, window.isVisible                     ? GLFW_TRUE : GLFW_FALSE); // Make the window visible
-    glfwWindowHint(GLFW_RESIZABLE, window.isResizable                 ? GLFW_TRUE : GLFW_FALSE); // Allow window to be resized
-    glfwWindowHint(GLFW_DECORATED, window.isDecorated                 ? GLFW_TRUE : GLFW_FALSE); // Enable window decorations (title bar, borders, close button, etc.)
-    glfwWindowHint(GLFW_FOCUSED, window.isFocused                     ? GLFW_TRUE : GLFW_FALSE); // Make the window focused (i.e. ready to receive input)
-    glfwWindowHint(GLFW_FLOATING, window.isFloating                   ? GLFW_TRUE : GLFW_FALSE); // Make the window floating (i.e. always on top)
-    glfwWindowHint(GLFW_TRANSPARENT_FRAMEBUFFER, window.isTransparent ? GLFW_TRUE : GLFW_FALSE); // Enable transparent framebuffer
+    glfwWindowHint(GLFW_VISIBLE, window->isVisible                     ? GLFW_TRUE : GLFW_FALSE); // Make the window visible
+    glfwWindowHint(GLFW_RESIZABLE, window->isResizable                 ? GLFW_TRUE : GLFW_FALSE); // Allow window to be resized
+    glfwWindowHint(GLFW_DECORATED, window->isDecorated                 ? GLFW_TRUE : GLFW_FALSE); // Enable window decorations (title bar, borders, close button, etc.)
+    glfwWindowHint(GLFW_FOCUSED, window->isFocused                     ? GLFW_TRUE : GLFW_FALSE); // Make the window focused (i.e. ready to receive input)
+    glfwWindowHint(GLFW_FLOATING, window->isFloating                   ? GLFW_TRUE : GLFW_FALSE); // Make the window floating (i.e. always on top)
+    glfwWindowHint(GLFW_TRANSPARENT_FRAMEBUFFER, window->isTransparent ? GLFW_TRUE : GLFW_FALSE); // Enable transparent framebuffer
 
 #if defined(__APPLE__)
      glfwWindowHint(GLFW_COCOA_RETINA_FRAMEBUFFER, GLFW_TRUE); // Enable high-DPI retina framebuffer on macOS
 #endif
 
-    if (window.useMSAA) {
+    if (window->useMSAA) {
         glfwWindowHint(GLFW_SAMPLES, 4); // Enable 4x MSAA
     }
 
@@ -62,7 +62,7 @@ void PlatformGLFW::initialiseWindow()
 #endif
 
     GLFWmonitor* primaryMonitor = nullptr;
-    if (window.isFullscreen) {
+    if (window->isFullscreen) {
         console.log("[GLFW] Creating fullscreen window...");
 
         primaryMonitor = glfwGetPrimaryMonitor();
@@ -77,27 +77,28 @@ void PlatformGLFW::initialiseWindow()
             return;
         }
 
-        window.windowSize = glm::vec2((float)(videoMode->width), (float)(videoMode->height));
+        window->windowSize = glm::vec2((float)(videoMode->width), (float)(videoMode->height));
 
-        window.position = glm::vec2(0.f, 0.f);
+        window->position = glm::vec2(0.f, 0.f);
     }
 
     // Creating the window requires non-zero width and height
-    window.windowSize.x = std::max(window.windowSize.x, 1.f);
-    window.windowSize.y = std::max(window.windowSize.y, 1.f);
-    handle = glfwCreateWindow((int)window.windowSize.x, (int)window.windowSize.y, window.title, primaryMonitor, nullptr);
+    window->windowSize.x = std::max(window->windowSize.x, 1.f);
+    window->windowSize.y = std::max(window->windowSize.y, 1.f);
+    handle = glfwCreateWindow((int)window->windowSize.x, (int)window->windowSize.y, window->title, primaryMonitor, nullptr);
     if (!handle) {
         glfwTerminate();
         console.error("[GLFW] Failed to create GLFW window");
         return;
     }
+    glfwSetWindowUserPointer(handle, this);
 
     int windowWidth, framebufferWidth, windowHeight, framebufferHeight;
     glfwGetWindowSize(handle, &windowWidth, &windowHeight);
-    window.windowSize = glm::vec2((float)(windowWidth), (float)(windowHeight));
+    window->windowSize = glm::vec2((float)(windowWidth), (float)(windowHeight));
     glfwGetFramebufferSize(handle, &framebufferWidth, &framebufferHeight);
-    window.framebufferSize = glm::vec2((float)(framebufferWidth), (float)(framebufferHeight));
-    glfwGetWindowContentScale(handle, &window.contentScale.x, &window.contentScale.y);
+    window->framebufferSize = glm::vec2((float)(framebufferWidth), (float)(framebufferHeight));
+    glfwGetWindowContentScale(handle, &window->contentScale.x, &window->contentScale.y);
 
     glfwMakeContextCurrent(handle);
     int error = glfwGetError(NULL);
@@ -106,27 +107,27 @@ void PlatformGLFW::initialiseWindow()
     }
 
     // Try to centre window
-    if (!window.isFullscreen) {
+    if (!window->isFullscreen) {
         GLFWmonitor* currentMonitor = getCurrentMonitor();
         int monitorX, monitorY, monitorWidth, monitorHeight;
         glfwGetMonitorWorkarea(currentMonitor, &monitorX, &monitorY, &monitorWidth, &monitorHeight);
-        int posX = std::max(monitorX + (monitorWidth - (int)window.windowSize.x) / 2, monitorX);
-        int posY = std::max(monitorY + (monitorHeight - (int)window.windowSize.y) / 2, monitorY);
+        int posX = std::max(monitorX + (monitorWidth - (int)window->windowSize.x) / 2, monitorX);
+        int posY = std::max(monitorY + (monitorHeight - (int)window->windowSize.y) / 2, monitorY);
 
-        window.position = glm::vec2((float)posX, (float)posY);
+        window->position = glm::vec2((float)posX, (float)posY);
         glfwSetWindowPos(handle, posX, posY);
     }
 
     // Handle window config
-    toggleVSync(window.useVSync);
-    toggleFullscreen(window.isFullscreen);
-    toggleResizable(window.isResizable);
-    toggleDecorated(window.isDecorated);
-    toggleMinimised(window.isMinimised);
-    toggleMaximised(window.isMaximised);
-    toggleVisible(window.isVisible);
-    toggleFocused(window.isFocused);
-    toggleFloating(window.isFloating);
+    toggleVSync(window->useVSync);
+    toggleFullscreen(window->isFullscreen);
+    toggleResizable(window->isResizable);
+    toggleDecorated(window->isDecorated);
+    toggleMinimised(window->isMinimised);
+    toggleMaximised(window->isMaximised);
+    toggleVisible(window->isVisible);
+    toggleFocused(window->isFocused);
+    toggleFloating(window->isFloating);
 
     // Initialise window event callbacks
     glfwSetFramebufferSizeCallback(handle, onFramebufferResized);
@@ -177,8 +178,7 @@ void PlatformGLFW::pollEvents()
 {
     CREMA_PROFILE_METHOD();
 
-    const Input& input = Engine::get().input;
-    glfwSetInputMode(handle, GLFW_CURSOR, input.getMouseVisibility() ? GLFW_CURSOR_NORMAL : GLFW_CURSOR_HIDDEN);
+    glfwSetInputMode(handle, GLFW_CURSOR, input->getMouseVisibility() ? GLFW_CURSOR_NORMAL : GLFW_CURSOR_HIDDEN);
 
     glfwPollEvents();
 }
@@ -217,8 +217,8 @@ void PlatformGLFW::onFramebufferResized(GLFWwindow* window, int width, int heigh
         return; // When window is minimised GLFW may send a resize event with 0 width and/or height
     }
 
-    Engine& engine = Engine::get();
-    engine.window.framebufferSize = glm::vec2((float)width, (float)height);
+    PlatformGLFW* platform = (PlatformGLFW*)glfwGetWindowUserPointer(window);
+    platform->window->framebufferSize = glm::vec2((float)width, (float)height);
 
     Console::get().logOnDebug("[GLFW] Framebuffer resized to " + std::to_string(width) + "x" + std::to_string(height));
 }
@@ -229,29 +229,29 @@ void PlatformGLFW::onWindowResized(GLFWwindow* window, int width, int height)
         return; // When window is minimised GLFW may send a resize event with 0 width and/or height
     }
 
-    Engine& engine = Engine::get();
-    engine.window.windowSize = glm::vec2((float)width, (float)height);
+    PlatformGLFW* platform = (PlatformGLFW*)glfwGetWindowUserPointer(window);
+    platform->window->windowSize = glm::vec2((float)width, (float)height);
 
     Console::get().logOnDebug("[GLFW] Window resized to " + std::to_string(width) + "x" + std::to_string(height));
 }
 
 void PlatformGLFW::onWindowPosChanged(GLFWwindow* window, int xpos, int ypos)
 {
-    Engine& engine = Engine::get();
-    engine.window.position = glm::vec2((float)xpos, (float)ypos);
+    PlatformGLFW* platform = (PlatformGLFW*)glfwGetWindowUserPointer(window);
+    platform->window->position = glm::vec2((float)xpos, (float)ypos);
 
     Console::get().logOnDebug("[GLFW] Window position changed to ("
-                    + std::to_string((int)engine.window.position.x) + ", "
-                    + std::to_string((int)engine.window.position.y) +
+                    + std::to_string((int)platform->window->position.x) + ", "
+                    + std::to_string((int)platform->window->position.y) +
                     ")");
 }
 
 void PlatformGLFW::onWindowMaximised(GLFWwindow* window, int maximised)
 {
-    Engine& engine = Engine::get();
-    engine.window.isMaximised = maximised;
+    PlatformGLFW* platform = (PlatformGLFW*)glfwGetWindowUserPointer(window);
+    platform->window->isMaximised = maximised;
 
-    if (engine.window.isMaximised) {
+    if (platform->window->isMaximised) {
         Console::get().logOnDebug("[GLFW] Window maximised");
     } else {
         Console::get().logOnDebug("[GLFW] Window restored from maximised state");
@@ -260,10 +260,10 @@ void PlatformGLFW::onWindowMaximised(GLFWwindow* window, int maximised)
 
 void PlatformGLFW::onWindowMinimised(GLFWwindow* window, int iconified)
 {
-    Engine& engine = Engine::get();
-    engine.window.isMinimised = iconified;
+    PlatformGLFW* platform = (PlatformGLFW*)glfwGetWindowUserPointer(window);
+    platform->window->isMinimised = iconified;
 
-    if (engine.window.isMinimised) {
+    if (platform->window->isMinimised) {
         Console::get().logOnDebug("[GLFW] Window minimised");
     } else {
         Console::get().logOnDebug("[GLFW] Window restored from minimised state");
@@ -272,10 +272,10 @@ void PlatformGLFW::onWindowMinimised(GLFWwindow* window, int iconified)
 
 void PlatformGLFW::onWindowFocused(GLFWwindow* window, int focused)
 {
-    Engine& engine = Engine::get();
-    engine.window.isFocused = focused;
+    PlatformGLFW* platform = (PlatformGLFW*)glfwGetWindowUserPointer(window);
+    platform->window->isFocused = focused;
 
-    if (engine.window.isFocused) {
+    if (platform->window->isFocused) {
         Console::get().logOnDebug("[GLFW] Window focused");
     } else {
         Console::get().logOnDebug("[GLFW] Window lost focus");
@@ -284,8 +284,8 @@ void PlatformGLFW::onWindowFocused(GLFWwindow* window, int focused)
 
 void PlatformGLFW::onContentScaleChanged(GLFWwindow* window, float xscale, float yscale)
 {
-    Engine& engine = Engine::get();
-    engine.window.contentScale = glm::vec2(xscale, yscale);
+    PlatformGLFW* platform = (PlatformGLFW*)glfwGetWindowUserPointer(window);
+    platform->window->contentScale = glm::vec2(xscale, yscale);
 
     Console::get().logOnDebug("[GLFW] Window content scale changed to ("
                     + std::to_string(xscale) + ", "
@@ -301,20 +301,21 @@ void PlatformGLFW::onKeyInput(GLFWwindow* window, int key, int scancode, int act
 
     const KeyboardKey keyEnum = (KeyboardKey)key;
 
-    Input& input = Engine::get().input;
+    PlatformGLFW* platform = (PlatformGLFW*)glfwGetWindowUserPointer(window);
+    Input* input = platform->input;
 
     if (action == GLFW_RELEASE) {
-        input.setKeyUp(keyEnum);
+        input->setKeyUp(keyEnum);
     } else if (action == GLFW_PRESS || action == GLFW_REPEAT) {
-        input.setKeyDown(keyEnum);
+        input->setKeyDown(keyEnum);
     }
 
     if ((key == GLFW_KEY_CAPS_LOCK && mods & GLFW_MOD_CAPS_LOCK) ||
         (key == GLFW_KEY_NUM_LOCK && mods & GLFW_MOD_NUM_LOCK)) {
-        input.setKeyDown(keyEnum);
+        input->setKeyDown(keyEnum);
     }
 
-    if (key == (int)(input.getExitKey()) && action == GLFW_PRESS) {
+    if (key == (int)(input->getExitKey()) && action == GLFW_PRESS) {
         glfwSetWindowShouldClose(window, GLFW_TRUE);
     }
 }
@@ -326,32 +327,36 @@ void PlatformGLFW::onCharInput(GLFWwindow* window, unsigned int codepoint)
 
 void PlatformGLFW::onMouseButtonInput(GLFWwindow* window, int button, int action, int mods)
 {
-    Input& input = Engine::get().input;
+    PlatformGLFW* platform = (PlatformGLFW*)glfwGetWindowUserPointer(window);
+    Input* input = platform->input;
     const MouseButton buttonEnum = (MouseButton)button;
 
     if (action == GLFW_PRESS) {
-        input.setMouseButtonDown(buttonEnum);
+        input->setMouseButtonDown(buttonEnum);
     } else if (action == GLFW_RELEASE) {
-        input.setMouseButtonUp(buttonEnum);
+        input->setMouseButtonUp(buttonEnum);
     }
 }
 
 void PlatformGLFW::onMouseMoved(GLFWwindow* window, double xpos, double ypos)
 {
-    Input& input = Engine::get().input;
-    input.setMousePosition(glm::vec2((float)xpos, (float)ypos));
+    PlatformGLFW* platform = (PlatformGLFW*)glfwGetWindowUserPointer(window);
+    Input* input = platform->input;
+    input->setMousePosition(glm::vec2((float)xpos, (float)ypos));
 }
 
 void PlatformGLFW::onMouseScrolled(GLFWwindow* window, double xoffset, double yoffset)
 {
-    Input& input = Engine::get().input;
-    input.setMouseScrollOffset(glm::vec2((float)xoffset, (float)yoffset));
+    PlatformGLFW* platform = (PlatformGLFW*)glfwGetWindowUserPointer(window);
+    Input* input = platform->input;
+    input->setMouseScrollOffset(glm::vec2((float)xoffset, (float)yoffset));
 }
 
 void PlatformGLFW::onMouseEnterOrExitWindow(GLFWwindow* window, int entered)
 {
-    Input& input = Engine::get().input;
-    input.setMouseInsideWindow(entered == GLFW_TRUE);
+    PlatformGLFW* platform = (PlatformGLFW*)glfwGetWindowUserPointer(window);
+    Input* input = platform->input;
+    input->setMouseInsideWindow(entered == GLFW_TRUE);
 }
 
 const char* PlatformGLFW::getGLFWErrorCodeAsString(int errorCode)
@@ -385,12 +390,13 @@ const unsigned int PlatformGLFW::getCurrentMonitorNumber() const
         return 0;
     }
 
-    Window& window = Engine::get().window;
+    PlatformGLFW* platform = (PlatformGLFW*)glfwGetWindowUserPointer(handle);
+    Window* window = platform->window;
 
     GLFWmonitor* currentMonitor = nullptr;
 
     GLFWmonitor** monitors = glfwGetMonitors(&monitorCount);
-    if (window.isFullscreen) {
+    if (window->isFullscreen) {
         currentMonitor = glfwGetWindowMonitor(handle);
         for (int im = 0; im < monitorCount; ++im) {
             if (monitors[im] == currentMonitor) {
@@ -401,8 +407,8 @@ const unsigned int PlatformGLFW::getCurrentMonitorNumber() const
 
     int windowCentreX, windowCentreY;
     glfwGetWindowPos(handle, &windowCentreX, &windowCentreY);
-    windowCentreX += (int)(window.windowSize.x / 2);
-    windowCentreY += (int)(window.windowSize.y / 2);
+    windowCentreX += (int)(window->windowSize.x / 2);
+    windowCentreY += (int)(window->windowSize.y / 2);
 
     for (int im = 0; im < monitorCount; ++im) {
         int monitorX, monitorY;
@@ -439,13 +445,11 @@ void PlatformGLFW::toggleVSync(const bool enable)
     std::string vsyncStatus = enable ? "enabled" : "disabled";
     Console::get().logOnDebug("[GLFW] VSync " + vsyncStatus);
 
-    Engine::get().window.useVSync = enable;
+    window->useVSync = enable;
 }
 
 void PlatformGLFW::toggleFullscreen(const bool enable)
 {
-    Window& window = Engine::get().window;
-
     if (enable) {
         GLFWmonitor* currentMonitor = getCurrentMonitor();
         const GLFWvidmode* mode = glfwGetVideoMode(currentMonitor);
@@ -455,22 +459,22 @@ void PlatformGLFW::toggleFullscreen(const bool enable)
         }
         glfwSetWindowMonitor(handle, currentMonitor, 0, 0, mode->width, mode->height, mode->refreshRate);
     } else {
-        glfwSetWindowMonitor(handle, nullptr, (int)window.position.x, (int)window.position.y, (int)window.windowSize.x, (int)window.windowSize.y, GLFW_DONT_CARE);
+        glfwSetWindowMonitor(handle, nullptr, (int)window->position.x, (int)window->position.y, (int)window->windowSize.x, (int)window->windowSize.y, GLFW_DONT_CARE);
     }
 
-    window.isFullscreen = enable;
+    window->isFullscreen = enable;
 }
 
 void PlatformGLFW::toggleResizable(const bool enable)
 {
     glfwSetWindowAttrib(handle, GLFW_RESIZABLE, enable ? GLFW_TRUE : GLFW_FALSE);
-    Engine::get().window.isResizable = enable;
+    window->isResizable = enable;
 }
 
 void PlatformGLFW::toggleDecorated(const bool enable)
 {
     glfwSetWindowAttrib(handle, GLFW_DECORATED, enable ? GLFW_TRUE : GLFW_FALSE);
-    Engine::get().window.isDecorated = enable;
+    window->isDecorated = enable;
 }
 
 void PlatformGLFW::toggleMinimised(const bool enable)
@@ -481,12 +485,12 @@ void PlatformGLFW::toggleMinimised(const bool enable)
         glfwRestoreWindow(handle);
     }
 
-    Engine::get().window.isMinimised = enable;
+    window->isMinimised = enable;
 }
 
 void PlatformGLFW::toggleMaximised(const bool enable)
 {
-    if (!Engine::get().window.isResizable) {
+    if (!window->isResizable) {
         return; // Can't maximise a non-resizable window
     }
 
@@ -496,14 +500,14 @@ void PlatformGLFW::toggleMaximised(const bool enable)
         glfwRestoreWindow(handle);
     }
 
-    Engine::get().window.isMaximised = enable;
+    window->isMaximised = enable;
 
     // Update window and framebuffer
     int winWidth, fbWidth, winHeight, fbHeight;
     glfwGetWindowSize(handle, &winWidth, &winHeight);
     glfwGetFramebufferSize(handle, &fbWidth, &fbHeight);
-    Engine::get().window.windowSize = glm::vec2((float)winWidth, (float)winHeight);
-    Engine::get().window.framebufferSize = glm::vec2((float)fbWidth, (float)fbHeight);
+    window->windowSize = glm::vec2((float)winWidth, (float)winHeight);
+    window->framebufferSize = glm::vec2((float)fbWidth, (float)fbHeight);
 }
 
 void PlatformGLFW::toggleVisible(const bool enable)
@@ -514,14 +518,14 @@ void PlatformGLFW::toggleVisible(const bool enable)
         glfwHideWindow(handle);
     }
 
-    Engine::get().window.isVisible = enable;
+    window->isVisible = enable;
 }
 
 void PlatformGLFW::toggleFocused(const bool enable)
 {
     glfwSetWindowAttrib(handle, GLFW_FOCUS_ON_SHOW, enable ? GLFW_TRUE : GLFW_FALSE);
 
-    Engine::get().window.isFocused = enable;
+    window->isFocused = enable;
     
     if (enable) {
         glfwFocusWindow(handle);
@@ -532,17 +536,17 @@ void PlatformGLFW::toggleFloating(const bool enable)
 {
     glfwSetWindowAttrib(handle, GLFW_FLOATING, enable ? GLFW_TRUE : GLFW_FALSE);
 
-    Engine::get().window.isFloating = enable;
+    window->isFloating = enable;
 }
 
 void PlatformGLFW::toggleTransparent(const bool enable)
 {
-    std::string isTransparent = Engine::get().window.isTransparent ? "enabled" : "disabled";
+    std::string isTransparent = window->isTransparent ? "enabled" : "disabled";
     Console::get().warn("[GLFW] Window transparency can only be set before window initialisation (currently " + isTransparent + ").");
 }
 
 void PlatformGLFW::toggleMSAA(const bool enable)
 {
-    std::string isMSAA = Engine::get().window.useMSAA ? "enabled" : "disabled";
+    std::string isMSAA = window->useMSAA ? "enabled" : "disabled";
     Console::get().warn("[GLFW] MSAA can only be set before window initialisation (currently " + isMSAA + ").");
 }

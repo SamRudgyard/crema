@@ -8,7 +8,6 @@
 #include "core/project/scene.hpp"
 #include "graphics/geometry/geometry_2d.hpp"
 #include "graphics/material/material.hpp"
-#include "graphics/models/model.hpp"
 #include "graphics/shader/shader.hpp"
 #include "utils.hpp"
 
@@ -16,13 +15,12 @@ class ExampleScene : public Scene {
 public:
     void onInit() override {
         Engine& engine = Engine::get();
-        ECS& ecs = getECS();
         const std::string shadersDirectory = SHADERS_DIR;
-        VertexShaderAssetManager* vertexShaderManager = engine.getVertexShaderAssetManager();
-        FragmentShaderAssetManager* fragmentShaderManager = engine.getFragmentShaderAssetManager();
-        ShaderAssetManager* shaderManager = engine.getShaderAssetManager();
-        MaterialAssetManager* materialManager = engine.getMaterialAssetManager();
-        MeshAssetManager* meshManager = engine.getMeshAssetManager();
+        VertexShaderAssetManager* vertexShaderManager = assets.getVertexShaderAssetManager();
+        FragmentShaderAssetManager* fragmentShaderManager = assets.getFragmentShaderAssetManager();
+        ShaderAssetManager* shaderManager = assets.getShaderAssetManager();
+        MaterialAssetManager* materialManager = assets.getMaterialAssetManager();
+        MeshAssetManager* meshManager = assets.getMeshAssetManager();
 
         Camera camera;
         camera.projectionType = Camera::ProjectionType::ORTHOGRAPHIC;
@@ -61,13 +59,12 @@ public:
         ecs.addComponent<Model>(entity, model);
     }
 
-    void onUpdate() override {
+    void onUpdate(const float deltaTime) override {
         Engine& engine = Engine::get();
         InputSystem& input = engine.inputSystem;
         ECS& ecs = getECS();
         Transform& cameraTransform = ecs.getComponent<Transform>(cameraEntity);
         Camera& camera = ecs.getComponent<Camera>(cameraEntity);
-        const float deltaTime = static_cast<float>(engine.time.deltaTime);
         constexpr float movementSpeed = 5.0f;
 
         if (input.isKeyDown(KeyboardKey::KEY_W)) {

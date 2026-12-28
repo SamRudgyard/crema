@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <memory>
 
-#include "core/project/asset_manager.hpp"
+#include "assets/assets.hpp"
 
 namespace
 {

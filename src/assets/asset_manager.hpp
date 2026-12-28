@@ -8,15 +8,11 @@
 #include <utility>
 #include <vector>
 
-#include "core/project/asset_types.hpp"
-
-class Material;
-class Mesh;
-class Model;
-class Shader;
-class FragmentShader;
-class Texture;
-class VertexShader;
+struct AssetMetadata
+{
+    std::string name;
+    std::string sourcePath;
+};
 
 template <typename T>
 class AssetManager
@@ -175,11 +171,3 @@ private:
     std::vector<std::shared_ptr<T>> preservedAssets;
     std::map<std::weak_ptr<T>, AssetMetadata, std::owner_less<>> assetMetadata;
 };
-
-using MaterialAssetManager = AssetManager<Material>;
-using MeshAssetManager = AssetManager<Mesh>;
-using ModelAssetManager = AssetManager<Model>;
-using ShaderAssetManager = AssetManager<Shader>;
-using FragmentShaderAssetManager = AssetManager<FragmentShader>;
-using TextureAssetManager = AssetManager<Texture>;
-using VertexShaderAssetManager = AssetManager<VertexShader>;

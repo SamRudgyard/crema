@@ -6,6 +6,7 @@
 
 class Engine;
 class Renderer;
+class Input;
 
 class SceneManager
 {
@@ -20,7 +21,7 @@ public:
     Scene& getCurrentScene() { return *currentScene; }
 
 
-    void update();
+    void update(Input* input, const float deltaTime);
     void shutdown();
 
 private:

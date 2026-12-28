@@ -2,6 +2,7 @@
 
 #include "core/console/console.hpp"
 #include "core/profiling/profile_method.hpp"
+#include "input/input_system.hpp"
 
 void Scene::init()
 {
@@ -13,11 +14,11 @@ void Scene::init()
     }
 }
 
-void Scene::update()
+void Scene::update(Input* input, const float deltaTime)
 {
     CREMA_PROFILE_METHOD();
 
-    onUpdate();
+    onUpdate(input, deltaTime);
 }
 
 void Scene::shutdown()

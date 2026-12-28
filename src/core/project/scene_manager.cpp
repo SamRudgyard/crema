@@ -9,6 +9,7 @@
 #include "core/ecs/components.hpp"
 #include "core/profiling/profile_method.hpp"
 #include "graphics/renderer/renderer.hpp"
+#include "input/input_system.hpp"
 
 void SceneManager::loadScene(std::unique_ptr<Scene> scene)
 {
@@ -44,7 +45,7 @@ void SceneManager::unloadScene()
     currentScene.reset();
 }
 
-void SceneManager::update()
+void SceneManager::update(Input* input, const float deltaTime)
 {
     CREMA_PROFILE_METHOD();
 
@@ -57,7 +58,7 @@ void SceneManager::update()
         return;
     }
 
-    currentScene->update();
+    currentScene->update(input, deltaTime);
 }
 
 void SceneManager::shutdown()

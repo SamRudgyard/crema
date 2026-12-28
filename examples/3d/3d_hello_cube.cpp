@@ -51,12 +51,11 @@ public:
         ecs.addComponent<Model>(gridEntity, grid);
     }
 
-    void onUpdate() override
+    void onUpdate(const float deltaTime) override
     {
         Engine& engine = Engine::get();
         InputSystem& input = engine.inputSystem;
         Transform& cameraTransform = getECS().getComponent<Transform>(cameraEntity);
-        const float deltaTime = engine.time.deltaTime;
 
         const float pitch = cameraTransform.rotation.x;
         const float yaw = cameraTransform.rotation.y;

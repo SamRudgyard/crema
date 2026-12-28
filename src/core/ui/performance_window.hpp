@@ -4,6 +4,7 @@
 
 #include "core/engine.hpp"
 #include "ui_window.hpp"
+#include "core/profiling/profiler.hpp"
 
 enum class TimeSpan
 {
@@ -16,12 +17,13 @@ enum class TimeSpan
 class PerformanceWindow : public UIWindow
 {
 public:
+    PerformanceWindow(Time* time) : time(time) {}
     void update() override;
 
 private:
     bool isOpen = true;
-    Time& time = Engine::get().time;
-    Profiler& profiler = Engine::get().profiler;
+    Time* time;
+    Profiler* profiler = Profiler::get();
 
     // FPS graph
     static constexpr unsigned int MAX_SECONDS_RECORDED = 60;

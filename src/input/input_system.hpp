@@ -6,8 +6,8 @@
 class Input
 {
 public:
-    Input();
-    ~Input();
+    Input() = default;
+    ~Input() = default;
 
     /**
      * Begin a new frame for input state tracking.

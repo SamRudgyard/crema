@@ -5,10 +5,13 @@
 struct GLFWmonitor;
 struct GLFWwindow;
 
+class Window;
+class Input;
+
 class PlatformGLFW : public Platform
 {
 public:
-    PlatformGLFW() : Platform() {}
+    PlatformGLFW(Input* input, Window* window) : Platform(), input(input), window(window) {}
     ~PlatformGLFW() override;
 
     void initialiseWindow() override;
@@ -47,6 +50,9 @@ public:
     static void onMouseEnterOrExitWindow(GLFWwindow* window, int entered);
 
 private:
+    Input* input;
+    Window* window;
+
     GLFWwindow* handle = nullptr;
     static const char* getGLFWErrorCodeAsString(int errorCode);
 

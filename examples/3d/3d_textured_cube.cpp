@@ -40,12 +40,9 @@ public:
         ecs.addComponent<Model>(cubeEntity, cube);
     }
 
-    void onUpdate() override
+    void onUpdate(Input* input, const float deltaTime) override
     {
-        Engine& engine = Engine::get();
-        InputSystem& input = engine.inputSystem;
         Transform& cameraTransform = getECS().getComponent<Transform>(cameraEntity);
-        const float deltaTime = engine.time.deltaTime;
 
         Transform& cubeTransform = getECS().getComponent<Transform>(cubeEntity);
         cubeTransform.rotation.y += glm::radians(360.0f) * deltaTime / timePeriod;
@@ -57,24 +54,24 @@ public:
             std::sin(pitch),
             -std::cos(yaw) * std::cos(pitch)));
         const glm::vec3 right = glm::normalize(glm::cross(forward, Y_AXIS));
-        const float movementSpeed = input.isKeyDown(KeyboardKey::KEY_LEFT_SHIFT) ? 10.0f : 5.0f;
+        const float movementSpeed = input->isKeyDown(KeyboardKey::KEY_LEFT_SHIFT) ? 10.0f : 5.0f;
         const float movement = movementSpeed * deltaTime;
 
-        if (input.isKeyDown(KeyboardKey::KEY_W)) cameraTransform.position += forward * movement;
-        if (input.isKeyDown(KeyboardKey::KEY_A)) cameraTransform.position -= right * movement;
-        if (input.isKeyDown(KeyboardKey::KEY_S)) cameraTransform.position -= forward * movement;
-        if (input.isKeyDown(KeyboardKey::KEY_D)) cameraTransform.position += right * movement;
-        if (input.isKeyDown(KeyboardKey::KEY_SPACE)) cameraTransform.position += Y_AXIS * movement;
-        if (input.isKeyDown(KeyboardKey::KEY_LEFT_CONTROL)) cameraTransform.position -= Y_AXIS * movement;
+        if (input->isKeyDown(KeyboardKey::KEY_W)) cameraTransform.position += forward * movement;
+        if (input->isKeyDown(KeyboardKey::KEY_A)) cameraTransform.position -= right * movement;
+        if (input->isKeyDown(KeyboardKey::KEY_S)) cameraTransform.position -= forward * movement;
+        if (input->isKeyDown(KeyboardKey::KEY_D)) cameraTransform.position += right * movement;
+        if (input->isKeyDown(KeyboardKey::KEY_SPACE)) cameraTransform.position += Y_AXIS * movement;
+        if (input->isKeyDown(KeyboardKey::KEY_LEFT_CONTROL)) cameraTransform.position -= Y_AXIS * movement;
 
-        if (input.isMouseButtonDown(MouseButton::BUTTON_RIGHT)) {
-            input.setMouseVisibility(false);
-            const glm::vec2 mouseDelta = input.getMousePosition() - input.getPreviousMousePosition();
+        if (input->isMouseButtonDown(MouseButton::BUTTON_RIGHT)) {
+            input->setMouseVisibility(false);
+            const glm::vec2 mouseDelta = input->getMousePosition() - input->getPreviousMousePosition();
             constexpr float mouseSensitivity = 0.1f;
             cameraTransform.rotation.x -= mouseDelta.y*mouseSensitivity*DEG_TO_RAD;
             cameraTransform.rotation.y -= mouseDelta.x*mouseSensitivity*DEG_TO_RAD;
         } else {
-            input.setMouseVisibility(true);
+            input->setMouseVisibility(true);
         }
     }
 
