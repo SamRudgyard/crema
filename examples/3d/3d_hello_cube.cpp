@@ -3,11 +3,11 @@
 
 #include "core/crema.hpp"
 #include "core/ecs/components.hpp"
-#include "core/engine.hpp"
 #include "core/project/scene.hpp"
 #include "graphics/geometry/geometry_3d.hpp"
 #include "graphics/material/material.hpp"
 #include "graphics/model_primitive/model_primitive.hpp"
+#include "input/input.hpp"
 #include "maths/unit_conversions.hpp"
 
 class HelloCubeScene : public Scene
@@ -15,7 +15,6 @@ class HelloCubeScene : public Scene
 public:
     void onInit() override
     {
-        ECS& ecs = getECS();
         Geometry3D* geometry = Geometry3D::get();
 
         cameraEntity = ecs.createEntity();
@@ -51,12 +50,9 @@ public:
         ecs.addComponent<Model>(gridEntity, grid);
     }
 
-    void onUpdate() override
+    void onUpdate(Input* input, const float deltaTime) override
     {
-        Engine& engine = Engine::get();
-        InputSystem& input = engine.inputSystem;
-        Transform& cameraTransform = getECS().getComponent<Transform>(cameraEntity);
-        const float deltaTime = engine.time.deltaTime;
+        Transform& cameraTransform = ecs.getComponent<Transform>(cameraEntity);
 
         const float pitch = cameraTransform.rotation.x;
         const float yaw = cameraTransform.rotation.y;
@@ -66,24 +62,24 @@ public:
             -std::cos(yaw) * std::cos(pitch)));
         const glm::vec3 up(0.0f, 1.0f, 0.0f);
         const glm::vec3 right = glm::normalize(glm::cross(forward, up));
-        const float movementSpeed = input.isKeyDown(KeyboardKey::KEY_LEFT_SHIFT) ? 10.0f : 5.0f;
+        const float movementSpeed = input->isKeyDown(KeyboardKey::KEY_LEFT_SHIFT) ? 10.0f : 5.0f;
         const float movement = movementSpeed * deltaTime;
 
-        if (input.isKeyDown(KeyboardKey::KEY_W)) cameraTransform.position += forward * movement;
-        if (input.isKeyDown(KeyboardKey::KEY_A)) cameraTransform.position -= right * movement;
-        if (input.isKeyDown(KeyboardKey::KEY_S)) cameraTransform.position -= forward * movement;
-        if (input.isKeyDown(KeyboardKey::KEY_D)) cameraTransform.position += right * movement;
-        if (input.isKeyDown(KeyboardKey::KEY_SPACE)) cameraTransform.position += up * movement;
-        if (input.isKeyDown(KeyboardKey::KEY_LEFT_CONTROL)) cameraTransform.position -= up * movement;
+        if (input->isKeyDown(KeyboardKey::KEY_W)) cameraTransform.position += forward * movement;
+        if (input->isKeyDown(KeyboardKey::KEY_A)) cameraTransform.position -= right * movement;
+        if (input->isKeyDown(KeyboardKey::KEY_S)) cameraTransform.position -= forward * movement;
+        if (input->isKeyDown(KeyboardKey::KEY_D)) cameraTransform.position += right * movement;
+        if (input->isKeyDown(KeyboardKey::KEY_SPACE)) cameraTransform.position += up * movement;
+        if (input->isKeyDown(KeyboardKey::KEY_LEFT_CONTROL)) cameraTransform.position -= up * movement;
 
-        if (input.isMouseButtonDown(MouseButton::BUTTON_RIGHT)) {
-            input.setMouseVisibility(false);
-            const glm::vec2 mouseDelta = input.getMousePosition() - input.getPreviousMousePosition();
+        if (input->isMouseButtonDown(MouseButton::BUTTON_RIGHT)) {
+            input->setMouseVisibility(false);
+            const glm::vec2 mouseDelta = input->getMousePosition() - input->getPreviousMousePosition();
             constexpr float mouseSensitivity = 0.1f;
             cameraTransform.rotation.x -= mouseDelta.y*mouseSensitivity*DEG_TO_RAD;
             cameraTransform.rotation.y -= mouseDelta.x*mouseSensitivity*DEG_TO_RAD;
         } else {
-            input.setMouseVisibility(true);
+            input->setMouseVisibility(true);
         }
     }
 

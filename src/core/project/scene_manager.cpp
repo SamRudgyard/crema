@@ -1,14 +1,21 @@
 #include "core/project/scene_manager.hpp"
 
-#include <algorithm>
 #include <utility>
-#include <vector>
 
 #include "core/console/console.hpp"
-#include "core/engine.hpp"
-#include "core/ecs/components.hpp"
 #include "core/profiling/profile_method.hpp"
-#include "graphics/renderer/renderer.hpp"
+
+SceneManager::~SceneManager()
+{
+    CREMA_PROFILE_METHOD();
+
+    if (currentScene) {
+        if (currentScene->isInitialised) {
+            currentScene->shutdown();
+        }
+        currentScene.reset();
+    }
+}
 
 void SceneManager::loadScene(std::unique_ptr<Scene> scene)
 {
@@ -44,7 +51,7 @@ void SceneManager::unloadScene()
     currentScene.reset();
 }
 
-void SceneManager::update()
+void SceneManager::update(Input* input, const float deltaTime)
 {
     CREMA_PROFILE_METHOD();
 
@@ -57,20 +64,5 @@ void SceneManager::update()
         return;
     }
 
-    currentScene->update();
-}
-
-void SceneManager::shutdown()
-{
-    CREMA_PROFILE_METHOD();
-
-    if (!currentScene) {
-        return;
-    }
-
-    if (currentScene->isInitialised) {
-        currentScene->shutdown();
-    }
-
-    currentScene.reset();
+    currentScene->update(input, deltaTime);
 }

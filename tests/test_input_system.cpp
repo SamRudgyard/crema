@@ -1,10 +1,10 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/catch_approx.hpp>
 
-#include "input/input_system.hpp"
+#include "input/input.hpp"
 
 TEST_CASE("input system forwards keyboard state", "[input][system]") {
-  InputSystem input;
+  Input input;
   const auto key = KeyboardKey::KEY_A;
 
   input.beginTick();
@@ -20,7 +20,7 @@ TEST_CASE("input system forwards keyboard state", "[input][system]") {
 }
 
 TEST_CASE("input system forwards mouse buttons", "[input][system]") {
-  InputSystem input;
+  Input input;
   const auto button = MouseButton::BUTTON_LEFT;
 
   input.beginTick();
@@ -36,7 +36,7 @@ TEST_CASE("input system forwards mouse buttons", "[input][system]") {
 }
 
 TEST_CASE("input system tracks mouse position across ticks", "[input][system]") {
-  InputSystem input;
+  Input input;
 
   input.setMousePosition({10.0f, 20.0f});
   input.endTick();
@@ -52,7 +52,7 @@ TEST_CASE("input system tracks mouse position across ticks", "[input][system]") 
 }
 
 TEST_CASE("input system forwards mouse flags and scroll", "[input][system]") {
-  InputSystem input;
+  Input input;
 
   input.setMouseScrollOffset({1.5f, -2.5f});
   const auto scroll = input.getMouseScrollOffset();

@@ -8,11 +8,16 @@
 #include "graphics/material/material.hpp"
 #include "graphics/renderer/renderer.hpp"
 #include "platforms/platform.hpp"
+#include "core/project/scene.hpp"
 
-UserInterface::UserInterface(std::shared_ptr<Platform> platform, std::shared_ptr<Renderer> renderer, GraphicsAPI gfxApi)
+UserInterface::UserInterface(Platform* platform, Renderer* renderer, GraphicsAPI gfxApi, Time* time, Window* window)
     : platform(platform), renderer(renderer)
 {
-    entityInspectorWindow.setRenderer(renderer);
+    entityInspectorWindow = std::make_unique<EntityInspectorWindow>(renderer, window);
+#ifndef CREMA_CONSOLE_STDOUT
+    consoleWindow = std::make_unique<ConsoleWindow>(window);
+#endif
+    performanceWindow = std::make_unique<PerformanceWindow>(time);
 
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
@@ -32,6 +37,8 @@ UserInterface::UserInterface(std::shared_ptr<Platform> platform, std::shared_ptr
 
 UserInterface::~UserInterface()
 {
+    Console::get().log("[UserInterface] Shutting down...");
+    
     renderer->shutdownUI();
     platform->shutdownUI();
     ImPlot::DestroyContext();
@@ -47,15 +54,15 @@ void UserInterface::newFrame() const
     ImGuizmo::BeginFrame();
 }
 
-void UserInterface::update()
+void UserInterface::update(Scene& scene)
 {
     CREMA_PROFILE_METHOD();
 
 #ifndef CREMA_CONSOLE_STDOUT
-    consoleWindow.update();
+    consoleWindow->update();
 #endif
-    entityInspectorWindow.update();
-    performanceWindow.update();
+    entityInspectorWindow->update(scene.getECS());
+    performanceWindow->update();
 }
 
 void UserInterface::render() const

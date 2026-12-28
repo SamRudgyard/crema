@@ -11,6 +11,9 @@
 class Platform;
 class Renderer;
 enum class GraphicsAPI;
+class Scene;
+struct Time;
+struct Window;
 
 /**
  * Lightweight ImGui wrapper that manages renderable UI windows.
@@ -25,8 +28,10 @@ public:
      * @param platform The platform used to initialise the ImGui input backend.
      * @param renderer The renderer used to initialise the ImGui rendering backend.
      * @param gfxApi The graphics API used by the renderer.
+     * @param time The time struct used for profiling.
+     * @param window The window used for UI rendering.
      */
-    UserInterface(std::shared_ptr<Platform> platform, std::shared_ptr<Renderer> renderer, GraphicsAPI gfxApi);
+    UserInterface(Platform* platform, Renderer* renderer, GraphicsAPI gfxApi, Time* time, Window* window);
 
     /**
      * Shuts down ImGui and ImPlot.
@@ -41,7 +46,7 @@ public:
     /**
      * Updates all managed UI windows.
      */
-    void update();
+    void update(Scene& scene);
 
     /**
      * Renders the current frame.
@@ -60,9 +65,9 @@ public:
     /**
      * Gets the console window.
      *
-     * @return A pointer to the console window.
+     * @return A reference to the console window.
      */
-    ConsoleWindow& getConsoleWindow() { return consoleWindow; }
+    ConsoleWindow& getConsoleWindow() { return *consoleWindow; }
 #endif
 
     /**
@@ -70,21 +75,22 @@ public:
      *
      * @return A reference to the entity inspector window.
      */
-    EntityInspectorWindow& getEntityInspectorWindow() { return entityInspectorWindow; }
+    EntityInspectorWindow& getEntityInspectorWindow() { return *entityInspectorWindow; }
 
     /**
      * Gets the performance window.
      *
      * @return A reference to the performance window.
      */
-    PerformanceWindow& getPerformanceWindow() { return performanceWindow; }
+    PerformanceWindow& getPerformanceWindow() { return *performanceWindow; }
 
 private:
-    std::shared_ptr<Platform> platform;
-    std::shared_ptr<Renderer> renderer;
+    Platform* platform;
+    Renderer* renderer;
+
 #ifndef CREMA_CONSOLE_STDOUT
-    ConsoleWindow consoleWindow;
+    std::unique_ptr<ConsoleWindow> consoleWindow;
 #endif
-    EntityInspectorWindow entityInspectorWindow;
-    PerformanceWindow performanceWindow;
+    std::unique_ptr<EntityInspectorWindow> entityInspectorWindow;
+    std::unique_ptr<PerformanceWindow> performanceWindow;
 };

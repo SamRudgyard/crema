@@ -13,11 +13,11 @@ void Scene::init()
     }
 }
 
-void Scene::update()
+void Scene::update(Input* input, const float deltaTime)
 {
     CREMA_PROFILE_METHOD();
 
-    onUpdate();
+    onUpdate(input, deltaTime);
 }
 
 void Scene::shutdown()

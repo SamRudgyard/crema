@@ -6,23 +6,18 @@
 #include <glm/glm.hpp>
 #include "nlohmann/json.hpp"
 
-#include "core/project/asset_manager.hpp"
-#include "core/project/asset_types.hpp"
 #include "graphics/mesh/mesh.hpp"
 #include "graphics/model_primitive/model_primitive.hpp"
 
 using json = nlohmann::json;
 
 class Material;
+class Assets;
 
 class GLTFImporter
 {
 public:
-    GLTFImporter(
-        MeshAssetManager& meshManager,
-        MaterialAssetManager& materialManager,
-        TextureAssetManager& textureManager
-    );
+    GLTFImporter(Assets* assets) : assets(assets) {}
     ~GLTFImporter() = default;
 
     /**
@@ -34,9 +29,7 @@ public:
     std::vector<ModelPrimitive> import(const std::string& name, const std::string& filePath);
 
 private:
-    MeshAssetManager& meshManager;
-    MaterialAssetManager& materialManager;
-    TextureAssetManager& textureManager;
+	Assets* assets;
 
     std::vector<ModelPrimitive> currentPrimitives;
     std::string currentFileDirectory = "";

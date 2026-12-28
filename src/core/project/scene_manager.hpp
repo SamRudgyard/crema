@@ -4,14 +4,13 @@
 
 #include "core/project/scene.hpp"
 
-class Engine;
-class Renderer;
+class Input;
 
 class SceneManager
 {
 public:
     SceneManager() = default;
-    ~SceneManager() = default;
+    ~SceneManager();
 
     void loadScene(std::unique_ptr<Scene> newScene);
     void unloadScene();
@@ -20,8 +19,7 @@ public:
     Scene& getCurrentScene() { return *currentScene; }
 
 
-    void update();
-    void shutdown();
+    void update(Input* input, const float deltaTime);
 
 private:
     std::unique_ptr<Scene> currentScene;

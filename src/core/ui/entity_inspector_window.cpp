@@ -10,18 +10,32 @@
 #include "ImGuizmo.h"
 #include "glm/gtc/type_ptr.hpp"
 
-#include "core/engine.hpp"
 #include "core/ecs/ecs.hpp"
 #include "core/ecs/components.hpp"
 #include "graphics/model_primitive/model_primitive.hpp"
 #include "graphics/renderer/renderer.hpp"
 #include "graphics/texture/texture.hpp"
+#include "core/window.hpp"
 
-namespace
+bool EntityInspectorWindow::beginComponent(const std::string& componentName)
 {
-void displayTransformGizmo(Transform& transform, const ECS& ecs, ImGuizmo::OPERATION operation)
+    if (!ImGui::CollapsingHeader(componentName.c_str())) {
+        return false;
+    }
+
+    const std::string tableLabel = "Table" + componentName;
+    ImGuiTableFlags flags = ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_BordersInnerH;
+
+    if (!ImGui::BeginTable(tableLabel.c_str(), 2, flags)) {
+        return false;
+    }
+    return true;
+}
+
+
+void EntityInspectorWindow::displayTransformGizmo(Transform& transform, const ECS& ecs, ImGuizmo::OPERATION operation)
 {
-    const glm::vec2 framebufferSize = Engine::get().window.framebufferSize;
+    const glm::vec2 framebufferSize = window->framebufferSize;
     const float aspectRatio = framebufferSize.x / std::max(framebufferSize.y, 1.0f);
     glm::mat4 view(1.0f);
     glm::mat4 projection(1.0f);
@@ -67,22 +81,6 @@ void displayTransformGizmo(Transform& transform, const ECS& ecs, ImGuizmo::OPERA
             transform.scale = glm::vec3(scale[0], scale[1], scale[2]);
         }
     }
-}
-}
-
-bool EntityInspectorWindow::beginComponent(const std::string& componentName)
-{
-    if (!ImGui::CollapsingHeader(componentName.c_str())) {
-        return false;
-    }
-
-    const std::string tableLabel = "Table" + componentName;
-    ImGuiTableFlags flags = ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_BordersInnerH;
-
-    if (!ImGui::BeginTable(tableLabel.c_str(), 2, flags)) {
-        return false;
-    }
-    return true;
 }
 
 void EntityInspectorWindow::displayAttribute(const std::string& attribute)
@@ -375,15 +373,11 @@ void EntityInspectorWindow::displayColour(const std::string& label, Colour& colo
     ImGui::PopID();
 }
 
-void EntityInspectorWindow::update()
+void EntityInspectorWindow::update(ECS& ecs)
 {
     if (!isOpen) {
         return;
     }
-
-    const Entity selectedEntity = Engine::get().selectedEntity;
-    Scene& scene = Engine::get().getSceneManager()->getCurrentScene();
-    ECS& ecs = scene.getECS();
 
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
     const ImVec2 viewportTopLeft = viewport ? viewport->WorkPos : ImVec2(0.0f, 0.0f);

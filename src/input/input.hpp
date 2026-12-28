@@ -3,11 +3,11 @@
 #include "keyboard_state.hpp"
 #include "mouse_state.hpp"
 
-class InputSystem
+class Input
 {
 public:
-    InputSystem();
-    ~InputSystem();
+    Input() = default;
+    ~Input() = default;
 
     /**
      * Begin a new frame for input state tracking.
