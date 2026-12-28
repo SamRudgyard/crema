@@ -136,7 +136,7 @@ void EntityInspectorWindow::displayModelPrimitives(const std::string& label, std
 {
     displayAttribute(label);
 
-    ImGui::Text("Number of Primitives: %u", primitives.size());
+    ImGui::Text("Number of Primitives: %zu", primitives.size());
 
     if (!ImGui::BeginTabBar("PrimitivesTabBar")) {
         return;
@@ -205,11 +205,11 @@ void EntityInspectorWindow::displayMesh(const std::shared_ptr<Mesh>& mesh)
         mesh->setDrawMode(DrawMode::LINES);
     }
 
-    ImGui::Text("Number of Positions: %u", positions.size());
-    ImGui::Text("Number of Normals: %u", normals.size());
-    ImGui::Text("Number of Texture Coords: %u", textureCoords.size());
-    ImGui::Text("Number of Tangents: %u", tangents.size());
-    ImGui::Text("Number of Indices: %u", indices.size());
+    ImGui::Text("Number of Positions: %zu", positions.size());
+    ImGui::Text("Number of Normals: %zu", normals.size());
+    ImGui::Text("Number of Texture Coords: %zu", textureCoords.size());
+    ImGui::Text("Number of Tangents: %zu", tangents.size());
+    ImGui::Text("Number of Indices: %zu", indices.size());
 
     ImGui::TreePop();
 }
