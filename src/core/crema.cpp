@@ -176,11 +176,3 @@ void Crema::endTick()
 
     platform->swapBuffers();
 }
-
-void Crema::syncAssets()
-{
-    CREMA_PROFILE_METHOD();
-
-    Scene& currentScene = runtime.getSceneManager()->getCurrentScene();
-    currentScene.getAssets().removeExpiredAssets();
-}
