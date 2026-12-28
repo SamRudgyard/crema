@@ -24,6 +24,8 @@
 
 OpenGLRenderer::~OpenGLRenderer()
 {
+    Console::get().log("[OpenGLRenderer] Shutting down...");
+
     for (auto& shaderEntry : shaders) {
         releaseShader(shaderEntry.second);
     }

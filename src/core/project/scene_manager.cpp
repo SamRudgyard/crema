@@ -5,6 +5,18 @@
 #include "core/console/console.hpp"
 #include "core/profiling/profile_method.hpp"
 
+SceneManager::~SceneManager()
+{
+    CREMA_PROFILE_METHOD();
+
+    if (currentScene) {
+        if (currentScene->isInitialised) {
+            currentScene->shutdown();
+        }
+        currentScene.reset();
+    }
+}
+
 void SceneManager::loadScene(std::unique_ptr<Scene> scene)
 {
     CREMA_PROFILE_METHOD();
@@ -53,19 +65,4 @@ void SceneManager::update(Input* input, const float deltaTime)
     }
 
     currentScene->update(input, deltaTime);
-}
-
-void SceneManager::shutdown()
-{
-    CREMA_PROFILE_METHOD();
-
-    if (!currentScene) {
-        return;
-    }
-
-    if (currentScene->isInitialised) {
-        currentScene->shutdown();
-    }
-
-    currentScene.reset();
 }

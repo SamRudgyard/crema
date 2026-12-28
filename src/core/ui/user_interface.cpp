@@ -37,6 +37,8 @@ UserInterface::UserInterface(Platform* platform, Renderer* renderer, GraphicsAPI
 
 UserInterface::~UserInterface()
 {
+    Console::get().log("[UserInterface] Shutting down...");
+    
     renderer->shutdownUI();
     platform->shutdownUI();
     ImPlot::DestroyContext();

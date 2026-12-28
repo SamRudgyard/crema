@@ -64,23 +64,7 @@ void Crema::initialiseRenderer(GraphicsAPI gfxApi)
 
 Crema::~Crema()
 {
-    console.log("[Crema] Shutting down Game Engine...");
-
-    SceneManager* sceneManager = runtime.getSceneManager();
-
-    if (sceneManager) {
-        sceneManager->shutdown();
-    }
-
-    ui.reset();
-    console.log("[Crema] ImGui terminated.");
-
-    renderer.reset();
-    platform.reset();
-
-    console.log("[Crema] Windowing platform terminated.");
-
-    console.log("[Crema] Shutdown complete.");
+    console.log("[Crema] Shutting down...");
 }
 
 void Crema::loadScene(std::unique_ptr<Scene> newScene)

@@ -13,6 +13,8 @@
 
 PlatformGLFW::~PlatformGLFW()
 {
+    Console::get().log("[PlatformGLFW] Shutting down...");
+
     if (handle) {
         glfwDestroyWindow(handle);
     }

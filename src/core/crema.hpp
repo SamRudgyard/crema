@@ -65,9 +65,10 @@ private:
 
     Console& console = Console::get();
 
-    std::unique_ptr<UserInterface> ui;
     std::unique_ptr<Platform> platform;
     std::unique_ptr<Renderer> renderer;
+    std::unique_ptr<UserInterface> ui;
+    
     bool close = false;
 
 

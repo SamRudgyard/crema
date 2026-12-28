@@ -10,7 +10,7 @@ class SceneManager
 {
 public:
     SceneManager() = default;
-    ~SceneManager() = default;
+    ~SceneManager();
 
     void loadScene(std::unique_ptr<Scene> newScene);
     void unloadScene();
@@ -20,7 +20,6 @@ public:
 
 
     void update(Input* input, const float deltaTime);
-    void shutdown();
 
 private:
     std::unique_ptr<Scene> currentScene;
