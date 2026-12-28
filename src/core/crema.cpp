@@ -87,6 +87,7 @@ void Crema::loadScene(std::unique_ptr<Scene> newScene)
         sceneManager->unloadScene();
     }
     renderer->releaseExpiredResources();
+    ui->getEntityInspectorWindow().clearSelectedEntity();
     sceneManager->loadScene(std::move(newScene));
 }
 
