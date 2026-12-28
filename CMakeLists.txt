@@ -2,9 +2,15 @@ cmake_minimum_required(VERSION 3.24)
 project(Crema)
 
 # Options
-option(BUILD_TESTS "Build tests" OFF)
-option(BUILD_CREMA_APP "Build the Crema demo application" ${PROJECT_IS_TOP_LEVEL})
-option(CREMA_CONSOLE_STDOUT "Route console output to stdout instead of the ImGui console window" OFF)
+option(CREMA_BUILD_TESTS "Build tests" OFF)
+option(CREMA_EDITOR "Build the Crema editor" ON)
+option(CREMA_BUILD_DEMO "Build the Crema demo application" ${PROJECT_IS_TOP_LEVEL})
+option(CREMA_CONSOLE_STDOUT "Route console output to stdout instead of the user interface" OFF)
+
+if (NOT CREMA_EDITOR AND NOT CREMA_CONSOLE_STDOUT)
+  message(STATUS "Unable to route console to UI with disabled CREMA_EDITOR. Enabling CREMA_CONSOLE_STDOUT.")
+  set(CREMA_CONSOLE_STDOUT ON)
+endif()
 
 # Prefer the NEW behavior for FetchContent extraction timestamps
 if(POLICY CMP0135)
@@ -151,16 +157,24 @@ file(GLOB_RECURSE H_HEADERS CONFIGURE_DEPENDS "${SRC_DIR}/*.h")
 # Add all source files to the project
 include_directories(${SRC_DIR})
 
-set(ENGINE_CPP_SOURCES ${CPP_SOURCES})
-list(REMOVE_ITEM ENGINE_CPP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
+set(ENGINE_SOURCES ${CPP_SOURCES} ${C_SOURCES} ${HPP_HEADERS} ${H_HEADERS})
+list(REMOVE_ITEM ENGINE_SOURCES "${SRC_DIR}/main.cpp")
 
-add_library(crema STATIC ${ENGINE_CPP_SOURCES} ${C_SOURCES} ${HPP_HEADERS} ${H_HEADERS})
+if(NOT CREMA_EDITOR)
+  list(FILTER ENGINE_SOURCES EXCLUDE REGEX "/src/core/ui/")
+endif()
+
+add_library(crema STATIC ${ENGINE_SOURCES})
 add_library(crema::crema ALIAS crema)
 
 target_include_directories(crema PUBLIC ${SRC_DIR} ${stb_SOURCE_DIR})
 
 target_compile_definitions(crema PUBLIC ASSETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets")
 target_compile_definitions(crema PUBLIC SHADERS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/shaders")
+
+if (CREMA_EDITOR)
+  target_compile_definitions(crema PUBLIC CREMA_EDITOR)
+endif()
 if(CREMA_CONSOLE_STDOUT)
   target_compile_definitions(crema PUBLIC CREMA_CONSOLE_STDOUT)
 endif()
@@ -176,14 +190,14 @@ target_link_libraries(crema
     nlohmann_json::nlohmann_json
 )
 
-if(BUILD_CREMA_APP)
+if(CREMA_BUILD_DEMO)
   set(CREMA_APP_TARGET crema_app)
   add_executable(${CREMA_APP_TARGET} ${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp)
   set_target_properties(${CREMA_APP_TARGET} PROPERTIES OUTPUT_NAME ${PROJECT_NAME})
   target_link_libraries(${CREMA_APP_TARGET} PRIVATE crema)
 endif()
 
-if(BUILD_TESTS)
+if(CREMA_BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)
 endif()
