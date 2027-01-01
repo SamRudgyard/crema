@@ -2,8 +2,9 @@
 
 #include <algorithm>
 #include <cctype>
-#include <thread>
 #include <chrono>
+#include <fstream>
+#include <sstream>
 
 #include "glad/glad.h"
 #include "core/console/console.hpp"
@@ -13,6 +14,8 @@
 
 #if defined(__APPLE__)
 #include <unistd.h>
+#elif defined(__linux__) || defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__EMSCRIPTEN__)
+#include <time.h>
 #endif
 
 bool doesFileExist(const std::string& filePath)
@@ -95,7 +98,6 @@ bool contains(const std::vector<std::string>& vec, const std::string& value) {
 
 void waitTime(double seconds)
 {
-    CREMA_PROFILE_METHOD();
     if (seconds < 0) return;    // Security check
 
     // System halt functions
@@ -115,6 +117,12 @@ void waitTime(double seconds)
     #if defined(__APPLE__)
         usleep(seconds*SECONDS_TO_MICROSECONDS);
     #endif
+}
+
+double getClockTime()
+{
+    std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
+    return std::chrono::duration<double>(now.time_since_epoch()).count();
 }
 
 void glCheckError_(const char* file, int line) {

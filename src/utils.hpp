@@ -1,8 +1,7 @@
 #pragma once
 
-#include <iostream>
-#include <fstream>
-#include <sstream>
+#include <cstddef>
+#include <ostream>
 #include <string>
 #include <vector>
 
@@ -88,6 +87,8 @@ std::vector<std::size_t> getAlphabeticalStringOrder(const std::vector<std::strin
 bool contains(const std::vector<std::string>& vec, const std::string& value);
 
 void waitTime(double seconds);
+
+double getClockTime();
 
 /** 
  * Check for OpenGL errors and log them with file and line information.

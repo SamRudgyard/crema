@@ -30,8 +30,6 @@ public:
 
     bool shouldClose() override;
 
-    double getTime() override;
-
     void setMousePosition(unsigned int x, unsigned int y) override;
 
     static void onError(int error, const char* description);

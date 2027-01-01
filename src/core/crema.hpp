@@ -4,28 +4,18 @@
 
 #include "core/console/console.hpp"
 #include "core/engine.hpp"
-#include "core/ui/user_interface.hpp"
 #include "core/project/scene.hpp"
-#include "core/project/scene_manager.hpp"
 #include "platforms/platform.hpp"
 #include "graphics/renderer/renderer.hpp"
 
-enum class PlatformType;
+#ifdef CREMA_EDITOR
+#include "core/ui/user_interface.hpp"
+#endif
 
 class Crema
 {
 public:
-
-    /**
-     * Initialise a Crema application, using default window configuration.
-     */
-    Crema() { initialiseApplication(); };
-
-    /**
-     * Initialise a Crema application with the given window configuration.
-     * @param window Window configuration settings.
-     */
-    Crema(Window& window) { runtime.window = window; initialiseApplication(); };
+    Crema() = default;
 
     ~Crema();
 
@@ -36,23 +26,12 @@ public:
     void run();
 
     /**
-     * Sets the target FPS.
-     * @param fps Target frames per second.
-     */
-    void setTargetFPS(unsigned int fps)
-    {
-        if (fps <= 0) {
-            return;
-        }
-
-        runtime.time.targetFrameTime = 1.0 / (double)fps;
-    }
-
-    /**
      * Gets the renderer instance.
      * @returns Reference to the renderer.
     */
     Renderer& getRenderer() { return *renderer; }
+
+    Engine& getEngine() { return runtime; }
 
     /**
      * Loads a scene. Ownership is transferred to the engine.

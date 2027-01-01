@@ -84,12 +84,11 @@ private:
 
 int main()
 {
-    Window window;
-    window.title = "3D Example - Textured Cube";
-    window.windowSize = glm::vec2(1280.0f, 720.0f);
+    Crema crema;
+    Engine& engine = crema.getEngine();
+    engine.getWindow().title = "3D Example - Textured Cube";
+    engine.getTime().setTargetFPS(60);
 
-    Crema crema(window);
-    crema.setTargetFPS(60);
     crema.loadScene(std::make_unique<TexturedCubeScene>());
     crema.run();
     return 0;

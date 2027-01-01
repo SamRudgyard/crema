@@ -177,12 +177,11 @@ private:
 
 int main()
 {
-    Window window;
-    window.title = "3D Example - Geometry Gallery";
-    window.windowSize = glm::vec2(1280.0f, 720.0f);
+    Crema crema;
+    Engine& engine = crema.getEngine();
+    engine.getWindow().title = "3D Example - Geometry Gallery";
+    engine.getTime().setTargetFPS(60);
 
-    Crema crema(window);
-    crema.setTargetFPS(60);
     crema.loadScene(std::make_unique<GeometryGalleryScene>());
     crema.run();
     return 0;

@@ -15,13 +15,28 @@ public:
     Engine(const Engine&) = delete; // Delete copy constructor
     Engine& operator=(const Engine&) = delete; // Delete copy assignment operator
 
-    Window window;
-    Time time;
-    Input input;
+    const Window& getWindow() const { return window; }
+    Window& getWindow() { return window; }
+
+    const Input& getInput() const { return input; }
+    Input& getInput() { return input; }
+
+    const Time& getTime() const { return time; }
+    Time& getTime() { return time; }
+
+    void beginTick();
+
+    void endTick();
+
+    void setWindowShouldClose(bool shouldClose) { window.shouldClose = shouldClose; }
 
     const SceneManager* getSceneManager() const { return &sceneManager; }
     SceneManager* getSceneManager() { return &sceneManager; }
 
 private:
+    Window window;
+    Time time;
+    Input input;
+
     SceneManager sceneManager;
 };

@@ -198,13 +198,6 @@ bool PlatformGLFW::shouldClose()
     return glfwWindowShouldClose(handle);
 }
 
-double PlatformGLFW::getTime()
-{
-    CREMA_PROFILE_METHOD();
-
-    return glfwGetTime();
-}
-
 void PlatformGLFW::onError(int error, const char* description)
 {
     std::string errorCode = PlatformGLFW::getGLFWErrorCodeAsString(error);

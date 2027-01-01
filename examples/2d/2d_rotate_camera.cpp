@@ -91,11 +91,11 @@ private:
 
 int main()
 {
-    Window window;
-    window.title = "2D Example - Custom Rotating Camera";
+    Crema crema;
+    Engine& engine = crema.getEngine();
+    engine.getWindow().title = "2D Example - Custom Rotating Camera";
+    engine.getTime().setTargetFPS(60);
 
-    Crema crema(window);
-    crema.setTargetFPS(60);
     crema.loadScene(std::make_unique<RotateCameraScene>());
     crema.run();
     return 0;

@@ -17,7 +17,7 @@ struct Window
     bool isResizable = true;        // Window can be resized
     bool isDecorated = true;        // Window has decorations (title bar, borders, etc.)
     bool isMinimised = false;       // Window is minimised
-    bool isMaximised = false;       // Window is maximised
+    bool isMaximised = true;       // Window is maximised
     bool shouldClose = false;       // Window should be closed
     bool useVSync = true;           // VSync enabled
     bool isFocused = true;          // Focused on creation

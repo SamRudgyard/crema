@@ -5,7 +5,7 @@
 
 #include "platforms/platform_glfw.hpp"
 #include "graphics/renderer/opengl/opengl_renderer.hpp"
-#include "utils.hpp"
+#include "core/project/scene_manager.hpp"
 #include "core/profiling/profile_method.hpp"
 
 void Crema::initialiseApplication()
@@ -24,20 +24,16 @@ void Crema::initialiseApplication()
     console.log("[Crema] Graphics renderer initialised.");
 
 #ifdef CREMA_EDITOR
-    ui = std::make_unique<UserInterface>(platform.get(), renderer.get(), gfxApi, &runtime.time, &runtime.window);
+    ui = std::make_unique<UserInterface>(platform.get(), renderer.get(), gfxApi, &runtime.getTime(), &runtime.getWindow());
     console.log("[Crema] UI initialised.");
 #endif
-
-    runtime.time.previousTime = platform->getTime();
-    runtime.time.currentTime = runtime.time.previousTime;
-    runtime.time.deltaTime = runtime.time.targetFrameTime;
 }
 
 void Crema::initialiseWindow(PlatformType platformType)
 {
     switch (platformType) {
         case PlatformType::GLFW:
-            platform = std::make_unique<PlatformGLFW>(&runtime.input, &runtime.window);
+            platform = std::make_unique<PlatformGLFW>(&runtime.getInput(), &runtime.getWindow());
             break;
         default:
             console.error("[Crema] Unknown windowing platform!");
@@ -56,7 +52,7 @@ void Crema::initialiseRenderer(GraphicsAPI gfxApi)
 {
     switch (gfxApi) {
         case GraphicsAPI::OpenGL:
-            renderer = std::make_unique<OpenGLRenderer>(&runtime.window, &runtime.input);
+            renderer = std::make_unique<OpenGLRenderer>(&runtime.getWindow(), &runtime.getInput());
             break;
         default:
             console.error("[Crema] Unknown graphics API!");
@@ -88,44 +84,52 @@ void Crema::loadScene(std::unique_ptr<Scene> newScene)
     if (sceneManager->hasScene()) {
         sceneManager->unloadScene();
     }
-    renderer->releaseExpiredResources();
+    if (renderer) {
+        renderer->releaseExpiredResources();
+    }
 #ifdef CREMA_EDITOR
-    ui->getEntityInspectorWindow().clearSelectedEntity();
+    if (ui) {
+        ui->getEntityInspectorWindow().clearSelectedEntity();
+    }
 #endif
     sceneManager->loadScene(std::move(newScene));
 }
 
 void Crema::run()
 {
+    initialiseApplication();
+
     while (!close) {
         beginTick();
-        runtime.getSceneManager()->update(&runtime.input, runtime.time.deltaTime);
+        runtime.getSceneManager()->update(&runtime.getInput(), runtime.getTime().deltaTime);
         endTick();
 
-        close = runtime.window.shouldClose && platform->shouldClose();
+        close = runtime.getWindow().shouldClose && platform->shouldClose();
     }
 }
 
 void Crema::beginTick()
 {
-    Time& time = runtime.time;
-    Profiler::get()->beginFrame((float)(time.deltaTime));
     CREMA_PROFILE_METHOD();
 
-    time.currentTime = platform->getTime();
-    time.renderTime = time.currentTime - time.previousTime;
-    time.previousTime = time.currentTime;
+    const Time& time = runtime.getTime();
+    const Window& window = runtime.getWindow();
+
+    Profiler::get()->beginFrame(time.deltaTime);
+
+    runtime.beginTick();
 
     renderer->clearBackground(glm::vec4(0.f, 0.f, 0.f, 1.f));
-    renderer->setViewport(0, 0, (int)runtime.window.framebufferSize.x, (int)runtime.window.framebufferSize.y);
+    renderer->setViewport(0, 0, (int)window.framebufferSize.x, (int)window.framebufferSize.y);
 
-    runtime.input.beginTick();
     platform->pollEvents();
 }
 
 void Crema::endTick()
 {
     CREMA_PROFILE_METHOD();
+
+    const Input& input = runtime.getInput();
 
     Scene& currentScene = runtime.getSceneManager()->getCurrentScene();
 
@@ -134,31 +138,14 @@ void Crema::endTick()
     // Release from GPU
     renderer->releaseExpiredResources();
 
-    runtime.window.shouldClose = platform->shouldClose();
-    runtime.input.endTick();
-
-    Time& time = runtime.time;
-
-    time.currentTime = platform->getTime();
-    time.updateTime = time.currentTime - time.previousTime;
-    time.previousTime = time.currentTime;
-
-    time.deltaTime = time.updateTime + time.renderTime;
-
-    if (time.deltaTime < time.targetFrameTime) {
-        time.previousTime = platform->getTime();
-        waitTime(time.targetFrameTime - time.deltaTime);
-        time.currentTime = platform->getTime();
-        time.deltaTime += time.currentTime - time.previousTime;
-    }
-    time.previousTime = time.currentTime;
-    time.frameCount++;
+    runtime.endTick();
+    runtime.setWindowShouldClose(platform->shouldClose());
 
 #ifdef CREMA_EDITOR
     ui->newFrame();
 #endif
 
-    bool findSelectedEntity = runtime.input.isMouseButtonPressed(MouseButton::BUTTON_LEFT);
+    bool findSelectedEntity = input.isMouseButtonPressed(MouseButton::BUTTON_LEFT);
 
 #ifdef CREMA_EDITOR
     findSelectedEntity &= !ui->isMouseOverUI();

@@ -140,11 +140,12 @@ private:
 
 int main(int argc, char **argv)
 {
-    Window window;
-    window.title = "Test";
+    Crema crema;
+    Engine& engine = crema.getEngine();
+    Window& window = engine.getWindow();
+    window.title = "Demo Application - 3D Example";
     window.isMaximised = true;
 
-    Crema crema(window);
     crema.loadScene(std::make_unique<ExampleScene>());
     crema.run();
 

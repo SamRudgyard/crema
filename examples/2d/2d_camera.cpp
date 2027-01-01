@@ -91,9 +91,10 @@ private:
 
 int main()
 {
-    Window window;
-    window.title = "2D Example - Default Camera Movement";
-    Crema crema(window);
+    Crema crema;
+    Engine& engine = crema.getEngine();
+    engine.getWindow().title = "2D Example - Default Camera Movement";
+
     crema.loadScene(std::make_unique<ExampleScene>());
     crema.run();
     return 0;
